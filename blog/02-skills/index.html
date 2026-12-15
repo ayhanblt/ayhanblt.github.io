@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Skills Ne Kadar Fark Yaratıyor? 8 Görev, 2 Model, 216 Koşu · Ayhan Bulut</title>
+<meta name="description" content="8 görev, 4 koşul, 216 koşu. Hangi skill nerede fark yaratıyor, nerede yük oluyor?">
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+<nav class="nav">
+<a class="logo" href="../../">ayhan<span>.</span></a>
+<span class="links">
+<a href="../../blog/" aria-current="page">Blog</a>
+<a href="../../cv/">CV</a>
+<a class="lang" href="../../en/blog/02-skills/">EN</a>
+</span>
+</nav>
+
+<main class="wrap">
+<header class="head" style="margin-top:28px"><div class="kicker">AI Günlükleri · Bölüm 02</div><h1>Agent Skills Ne Kadar Fark Yaratıyor? 8 Görev, 2 Model, 216 Koşu</h1>
+<div class="meta"><a class="chip" href="../">← Tüm yazılar</a><a class="chip" href="https://github.com/ayhanblt/skill-eval">Depo: skill-eval</a></div></header>
+<article class="paper article">
+<h2>Haiku + Skill skillsiz Sonnet’i %72 ucuza geçti, disiplin skill’leri %0 çağrıldı, On-Demand Always-On’u yendi: 216 koşuluk deney.</h2>
+<p><img alt="" src="https://cdn-images-1.medium.com/max/1024/1*bTkLHLHaHKPQjD-Zm3C1MA.png" /></p>
+<p>Son zamanlarda kodlama ajanlarının etrafındaki en popüler fikirlerden biri <strong>Agent Skills (<code>SKILL.md</code>)</strong> yaklaşımı: modelin içine her projede devasa sistem prompt’ları gömmek yerine, alan uzmanlığını modüler beceri klasörleri olarak tanımlayıp ajanın yalnızca gerektiğinde yüklemesini sağlamak.</p>
+<p>Kâğıt üzerinde harika duruyor. Ama gerçekte şu soruların cevabı hâlâ çoğunlukla sezgisel kalıyor:</p>
+<ul>
+<li><strong>Ürün kalitesi:</strong> Skill gerçekten çıktının teknik kalitesini artırıyor mu, yoksa sadece süslü bir prompt mu?</li>
+<li><strong>Kendiliğinden keşif:</strong> Model kurulu skill’leri kendiliğinden bulup çağırıyor mu, yoksa görmezden mi geliyor?</li>
+<li><strong>Ajan davranışı ve çalışma disiplini:</strong> Skill verildiğinde ajanın izlediği yol nasıl değişiyor — kodu düzenlemeden önce daha derin keşif yapıp daha az geri dönüş mü yaşıyor, yoksa eski alışkanlıklarında direniyor mu?</li>
+<li><strong>Hız, kararlılık ve kesinlik:</strong> Ajan sonuca daha hızlı ve daha tutarlı (<code>pass^k</code>) biçimde ulaşıyor mu, yoksa düşünceleri ve kararları yine dalgalanıyor mu?</li>
+<li><strong>Enjeksiyon yöntemi:</strong> Sürekli bağlama gömülen yönerge (<em>Always-On</em>) mi daha iyi, yoksa gerektiğinde çağrılan (<em>On-Demand</em>) mı?</li>
+<li><strong>Model kaldıracı:</strong> Küçük ve ucuz bir model, doğru skill ile büyük modelin skillsiz performansını geçebilir mi?</li>
+<li><strong>Ters etki:</strong> Peki skill’in işi zorlaştırdığı veya <strong>zarar verdiği</strong> durumlar var mı?</li>
+</ul>
+<p>Bu soruları tahminle değil kontrollü bir deneyle yanıtlamak için <strong>skill-eval</strong> deney düzeneğini kurdum ve <strong>216 izole Docker koşusu</strong> tamamladım. Deneyin tüm tasarım belgelerini, görev paketlerini, grader kodlarını ve ham sonuçlarını açık kaynak olarak inceleyebilirsiniz: <a href="https://github.com/ayhanblt/skill-eval"><strong>github.com/ayhanblt/skill-eval</strong></a>.</p>
+<h2>Deney Tasarımı: Neden “Basit Prompt Kıyaslaması” Yapmadık?</h2>
+<p>İnternetteki pek çok kıyaslama aynı tuzağa düşer: ajan ya kolay sorularda %100 tavanına vurur ya da koşul bilgisi değerlendirmeye sızar. Bu araştırmada dört temel metodolojik koruma uyguladım:</p>
+<h2>8 Gerçek Mühendislik Görevi, 4 Arketip</h2>
+<ul>
+<li><strong>Araç Zanaati (<code>tool_craft</code>):</strong> Çok sekmeli finansal Excel modeli (G1 · <code>xlsx</code>), dinamik veri odaklı Remotion video üretimi (G2 · <code>remotion-best-practices</code>).</li>
+<li><strong>Süreç Disiplini (<code>workflow_discipline</code>):</strong> Çok modüllü servis hatasında kök neden izolasyonu (G3 · <code>systematic-debugging</code>), 14 kurallı fiyatlandırma motorunda TDD (G4 · <code>test-driven-development</code>).</li>
+<li><strong>Üretim Mühendisliği (<code>production_engineering</code>):</strong> Postgres/RLS performans ve indeksleme (G5 · <code>supabase-postgres-best-practices</code>), WCAG ve etkileşim odaklı web tasarımı (G6 · <code>frontend-design</code>).</li>
+<li><strong>Kurumsal Protokol — Docs vs Skill (<code>proprietary_custom</code>):</strong> 24 dosyalık şirket dokümantasyonu içinde olay sözleşmesi (G7) ve sürüm hattı (G8).</li>
+</ul>
+<h2>4 Deneysel Koşul ve Çeldirici İzolasyonu</h2>
+<ul>
+<li><strong>Koşul A (Baseline):</strong> Sıfır skill.</li>
+<li><strong>Koşul B (Kendiliğinden Keşif):</strong> 1 hedef skill + konu dışı <strong>5 ortogonal çeldirici (distractor) skill</strong> kurulu; modele hangi skill’i kullanacağı söylenmiyor.</li>
+<li><strong>Koşul C1 (Açıkça Çağrılı):</strong> Aynı 6 skill kurulu ve kullanıcı isteminde hedef skill’i çağırması açıkça isteniyor.</li>
+<li><strong>Koşul C2 (Always-On Ablasyonu, 4 görev):</strong> Skill aracı kapalı, ancak <code>SKILL.md</code> içeriği doğrudan sistem bağlamının başında enjekte ediliyor.</li>
+</ul>
+<h2>Kalibrasyon ve 3 Katmanlı Kör Puanlama</h2>
+<ul>
+<li><strong>3 turlu tavan kalibrasyonu (Aşama 0):</strong> Ana deneye geçmeden önce <code>calibration-v1</code> (32 koşu), <code>calibration-v2</code> (32 koşu) ve <code>calibration-v3</code> (12 koşu) ile yalnızca Koşul A koşularında test edilip kolay tavan yapan görevler zorlaştırıldı; tüm görev ve kilit dosyaları <code>main-v1</code> öncesi SHA-256 ile donduruldu.</li>
+<li><strong>3 katmanlı kör puanlama:</strong> Her koşu deterministik gizli grader (LibreOffice recalc, ffmpeg/ffprobe, <code>EXPLAIN ANALYZE</code>, axe-core Playwright, 20 mutantlı mutasyon testi), 2 geçişli ters sırayla kör LLM hakem (<code>jev-1.14.0</code>) ve <strong>156 kör insan görsel değerlendirmesi</strong> ile puanlandı. Hakemler model, koşul ve maliyet bilgisini hiç görmedi.</li>
+</ul>
+<p>Toplam maliyet yalnızca <strong>$29.24</strong> API eşdeğeri (abonelik üzerinden koşuldu), toplam ajan süresi <strong>509.8 dakika</strong> oldu ve 216 koşuda <strong>0 altyapı hatası</strong> ile <strong>0 grader hatası</strong> alındı (213 completed, Haiku G5'te 2 tur limiti, 1 zaman aşımı).</p>
+<h2>Büyük Resim: Genel Sonuçlar</h2>
+<p>Tüm koşullarda ürün kalite puanı (/10) ve ETS ≥7.0 geçme oranları şöyle oluştu:</p>
+<ul>
+<li><strong>Koşul A (Skillsiz, n=64):</strong> 8.60 / 10 ürün puanı · <strong>%84.4</strong> geçme (54/64) · 12/16 <code>pass^k</code> · 98.7 sn ortanca süre · $0.143 başarı başı maliyet</li>
+<li><strong>Koşul B (Kurulu / Keşif, n=64):</strong> <strong>9.31 / 10</strong> ürün puanı · <strong>%95.3</strong> geçme (61/64) · <strong>14/16 <code>pass^k</code></strong> · <strong>96.0 sn</strong> ortanca süre · <strong>$0.135</strong> başarı başı maliyet</li>
+<li><strong>Koşul C1 (Açıkça Çağrılı, n=64):</strong> 9.18 / 10 ürün puanı · %90.6 geçme (58/64) · 13/16 <code>pass^k</code> · 103.5 sn ortanca süre · $0.175 başarı başı maliyet</li>
+<li><strong>Koşul C2 (Always-On, 4 görev, n=24):</strong> 9.02 / 10 ürün puanı · %91.7 geçme (22/24) · 7/8 <code>pass^k</code> · 114.7 sn ortanca süre · $0.143 başarı başı maliyet</li>
+</ul>
+<p>İlk bakışta skill’lerin ortalama puanı +0.6 ila +0.7 artırdığı görülüyor. Ancak ortalamaya bakmak asıl hikâyeyi gizliyor: <strong>fark, görev arketipine göre +4.43 ile -1.75 arasında değişiyor.</strong></p>
+<p><img alt="" src="https://cdn-images-1.medium.com/max/1024/1*wG_MjnZDANw9ZKKHRjYpQQ.png" /></p>
+<p><em>Şekil 1 — Tüm 8 görevde Koşul A, B ve C1 ortalama ürün puanları (/10). En büyük kazanç <code>tool_craft</code> görevlerinde, tek net düşüş ise G6 ön yüz tasarımında gerçekleşti.</em></p>
+<h2>Bulgu 1: Araç Zanaatinde (tool_craft) Dev Sıçrama</h2>
+<p>Skill’lerin en çarpıcı etkisi, modelin genel kodlama zekâsıyla değil, <strong>araç ekosisteminin katı teknik kurallarıyla</strong> belirlenen görevlerde ortaya çıktı:</p>
+<ul>
+<li><strong>G1 · Excel Finansal Model (<code>xlsx</code>):</strong> Skillsiz Koşul A’daki <strong>8 koşunun tamamı (0/8) kapıdan geçemedi (5.00 / 10)</strong>. Her iki model de <code>openpyxl</code> ile formül yazsa da LibreOffice üzerinden formül önbellek değerlerini (cached values) hesaplatmayı (0/8), grafik XML hijyenini (0/8) ve Wall Street renk/dolgu standardını (0/8) atladı. Skill’in bulunduğu <strong>Koşul B (9.43, 8/8) ve C1 (9.28, 8/8) ise neredeyse kusursuz çalıştı</strong> (+4.43 puan).</li>
+<li><strong>G2 · Remotion Video (<code>remotion-best-practices</code>):</strong> Skillsiz A koşusu ortalama <strong>8.11</strong> alırken (örneğin 0/8 koşu CSS transform yerine bireysel <code>translate</code>/<code>scale</code> + <code>Easing</code> kullanabildi, sadece 1/8 <code>@remotion/media</code> <code>Audio</code> kullandı), skill ile B <strong>9.35</strong>, C1 <strong>9.57</strong> puana çıktı (<code>@remotion/media</code> 8/8).</li>
+<li><strong>G5 · Postgres / RLS Optimizasyonu:</strong> A koşusu 9.15 (7/8) iken B ve C1 <strong>9.75 (8/8)</strong> ile hem kaliteyi artırdı hem Haiku’nun bütçe/zaman aşımı riskini ortadan kaldırdı.</li>
+</ul>
+<blockquote>
+<p><strong><em>Ana Ders:</em></strong> <em>LLM’ler Python veya React yazmayı zaten biliyor; ama “Excel’i teslim etmeden LibreOffice ile yeniden hesapla” veya “Remotion Studio için CSS transform değil ayrı translate/scale kullan" gibi</em> <strong><em>örtük araç protokollerini</em></strong> <em>kendi başlarına nadiren uyguluyorlar. Skill tam burada oyunun kurallarını değiştiriyor.</em></p>
+</blockquote>
+<h2>Bulgu 2: Keşif Körlüğü (H1) — Modeller Araç Skill’lerini Buluyor, Disiplin Skill’lerini Görmezden Geliyor</h2>
+<p>Koşul B’de ajanlara 1 hedef + 5 çeldirici skill verilip hiçbir ipucu verilmedi. Sonuçlar ikiye bölündü:</p>
+<ul>
+<li><strong>Yanlış skill seçme: 0 / 64.</strong> Modeller kurulu 5 ortogonal çeldiriciye hiç takılmadı.</li>
+<li><strong>Genel keşif oranı: 39 / 64 (%60.9)</strong> (Sonnet 5.5: %65.6, Haiku 5.5: %56.2).</li>
+<li><strong>Araç ve kurumsal doküman skill’leri:</strong> G1-xlsx: <strong>8/8</strong> · G7-acme-event: <strong>8/8</strong> · G8-acme-release: <strong>7/8</strong> · G2-remotion: <strong>6/8</strong> · G5-postgres: <strong>6/8</strong> · G6-frontend: <strong>4/8</strong>.</li>
+<li><strong>Süreç ve disiplin skill’leri:</strong> <strong>G3-systematic-debugging: 0/8</strong> · <strong>G4-tdd-feature: 0/8</strong>.</li>
+</ul>
+<p><img alt="" src="https://cdn-images-1.medium.com/max/1024/1*tpD3Nemn3qE2I3P5CRgZow.png" /></p>
+<p><em>Şekil 2 — Koşul B’de hedef skill’in kendiliğinden çağrılma oranları. Araç ve kurumsal doküman skill’leri yüksek oranda keşfedilirken hata ayıklama (G3) ve TDD (G4) disiplin becerileri 16 koşunun hiçbirinde çağrılmadı.</em></p>
+<p>Bu bulgu pratik açıdan çok değerli: modeller <em>“Excel dosyası üret”</em> ya da <em>“Remotion sahnesi oluştur”</em> dendiğinde ilgili skill’e kendiliğinden uzanıyor; ancak <em>“bir hatayı ayıkla”</em> ya da <em>“yeni özellik yaz”</em> dendiğinde zaten bildiklerini varsaydıkları için <strong>süreç disiplini skill’lerini hiç açmıyorlar</strong>. Hatta açıkça C1 koşulunda istendiğinde bile G4’te yalnızca 1/8 kez çağrıldı ve <code>tdd_red_before_green</code> metriği her koşulda 0/8 kaldı.</p>
+<h2>Bulgu 3: On-Demand (C1), Always-On (C2) Enjeksiyonunu Yendi (H4)</h2>
+<p><em>“Skill’i araçla çağıracağına başlangıçta sistem prompt’una yapıştırsak daha iyi olmaz mı?”</em> sorusunu test etmek için 4 görevde (G2, G3, G5, G7) <strong>C1 (n=32) vs C2 (n=24)</strong> ablasyonu yaptık. Sonuç beklenenden bile net çıktı — <strong>C1 her boyutta kazandı:</strong></p>
+<ul>
+<li><strong>Ürün Puanı &amp; Geçme:</strong> C1 <strong>9.58 (%100, 32/32)</strong> vs C2 <strong>9.02 (%91.7, 22/24)</strong> (C2’de G5 Haiku koşularından 1’i timeout, 1’i bütçe aşımı aldı).</li>
+<li><strong>Yönerge Uygulama:</strong> C1 <strong>%87.5</strong> vs C2 <strong>%84.4</strong>.</li>
+<li><strong>Hız &amp; Bağlam Tokenı:</strong> C1 ortanca <strong>99.7 sn</strong> ve ortalama <strong>572K bağlam tokenı</strong> kullanırken; C2 <strong>114.7 sn</strong> ve <strong>653K bağlam tokenı</strong> tüketti.</li>
+</ul>
+<p>Peki neden? İlk olarak başlangıç prompt’unu baştan şişirmek yerine görevin ortasında ihtiyaç duyuldukça okunan bilgi bağlam gürültüsünü azaltıyor. İkinci kanıt ise <strong>G2 · Remotion</strong> içinde gizliydi: C2 yalnızca kök <code>SKILL.md</code> metnini enjekte ederken, C1 ajanları gerektiğinde <strong><code>rules/*.md</code> alt dosyalarını (progressive disclosure)</strong> okuyabildi. Sonuç? Studio transform ve easing kontrolünde <strong>C1: 6/8</strong> alırken <strong>C2: 0/6</strong>’da kaldı!</p>
+<p><img alt="" src="https://cdn-images-1.medium.com/max/1024/1*qus11qk4qBHMsxtErUEK9w.png" /></p>
+<p><em>Şekil 3 — Eşleştirilmiş 4 ablasyon görevinde On-Demand (C1) ve Always-On (C2) kıyaslaması. C1 kalite, geçme oranı, yönerge uyumu, hız ve token verimliliğinde önde.</em></p>
+<h2>Bulgu 4: Küçük Model + Skill, Skillsiz Büyük Modeli Geçiyor (H5)</h2>
+<p>Ekipler için en somut maliyet/performans bulgusu <strong>model kaldıracı</strong> oldu:</p>
+<ul>
+<li><strong>Haiku 5.5 + Skill (B):</strong> Ortalama <strong>9.34 / 10</strong> · <strong>%96.9</strong> geçme (31/32) · koşu başı ortalama <strong>$0.052</strong></li>
+<li><strong>Sonnet 5.5 (A · Skillsiz):</strong> Ortalama <strong>8.72 / 10</strong> · <strong>%84.4</strong> geçme (27/32) · koşu başı ortalama <strong>$0.185</strong></li>
+</ul>
+<p>Yani <strong>iyi tasarlanmış bir skill ile çalıştırılan Haiku 5.5</strong>, skillsiz Sonnet 5.5’i hem puanda (+0.62), hem geçme oranında (+12.5 puan) geride bıraktı — hem de <strong>yaklaşık %72 daha düşük API eşdeğeri maliyetle</strong>.</p>
+<p><img alt="" src="https://cdn-images-1.medium.com/max/1024/1*aSstNaR_Pbbee4-D7FymSA.png" /></p>
+<p><em>Şekil 4 — Maliyet-kalite Pareto cephesi ve geçme oranları. Haiku + Skill (B) yalnızca $0.052 ortalama maliyetle skillsiz Sonnet A’yı ($0.185) açık farkla geçiyor.</em></p>
+<h2>Bulgu 5: Dürüst Negatif Sonuç — frontend-design Skill’i Neden Ters Tepti? (G6)</h2>
+<p>Araştırmanın belki de en öğretici bulgusu G6 · Ön Yüz Tasarımı görevinde yaşandı:</p>
+<ul>
+<li><strong>Koşul A (Skillsiz):</strong> 8.22 / 10 · <strong>7/8</strong> geçme</li>
+<li><strong>Koşul B (Kurulu):</strong> 7.90 / 10 · 6/8 geçme</li>
+<li><strong>Koşul C1 (Zorunlu Çağrı):</strong> <strong>6.48 / 10</strong> · <strong>3/8</strong> geçme (-1.75 puan!)</li>
+</ul>
+<p>Playwright ve axe-core ile baktığımızda sebep hemen ortaya çıktı: <code>frontend-design</code> skill’i modelleri özgün/cesur estetik seçimler, sıra dışı yerleşimler ve özel bileşenler üretmeye itiyor. Modeller bu yaratıcı yönlendirmeye uyarken C1 koşulunda işlevsel <strong>karşılaştırma modalı/hesaplayıcı (5/8)</strong> ve <strong>WCAG renk kontrastı (6/8)</strong> kapılarını kırdı (A koşusunda WCAG 8/8, modal 7/8 idi).</p>
+<blockquote>
+<p><strong><em>Çıkarım:</em></strong> <em>Yaratıcılık ve görsel özgünlük aşılayan bir skill, sert mühendislik doğrulama kapılarıyla (E2E fonksiyonellik, WCAG erişilebilirlik) dengelenmezse modelleri “güzel ama kırık” arayüzlere sürükleyebiliyor.</em></p>
+</blockquote>
+<p><img alt="" src="https://cdn-images-1.medium.com/max/1024/1*PRBTuqItnIE56DOj4JEtYg.png" /></p>
+<p><em>Şekil 5 — Sol panel: G1 ve G2 görevlerindeki deterministik araç kurallarında skill’lerin yarattığı sıçrama. Sağ panel: G6’da estetik zorlamanın fonksiyonel modal ve WCAG kontrast kapılarındaki regresyonu.</em></p>
+<h2>Kurumsal Dokümanlar (Docs vs Skill) ve Süreç Disiplini (H3)</h2>
+<ul>
+<li><strong>Kurumsal Repo Dokümanları (G7, G8):</strong> 24 dokümanlık düzenli bir iç dokümantasyon ağacı verildiğinde ajanlar zaten 9.36–10.00 aralığında yüksek doğruluk yakaladı. Bu senaryoda skill’in farkı doğrulukta değil <strong>çözüm hızında</strong> görüldü (G7 ortanca süre: A 67.6s → C1 57.6s; G8: A 77.8s → C1 59.6s).</li>
+<li><strong>Ajan Davranışı, Hız ve Karar Kesinliği (H3):</strong> Skill mevcudiyeti ve kullanımı ajanların ilk düzenleme öncesi keşif okumalarını artırdı (3.9 → 4.8 / 4.9 adım), yeniden yazma (<em>rework churn</em>) oranını düşürdü (0.23 → 0.20) ve öz-doğrulama oranını yükseltti (%81.2 → %87.5). Genel ortanca süre 98.7s’den 96.0s’ye hafifçe inerken, asıl sıçrama <strong>tutarlılıkta (<code>pass^k</code>)</strong> görüldü: A: 12/16 (%84.4) olan tekrarlanabilir başarı B: 14/16 (%95.3) seviyesine çıktı. Karar kesinliği ise skill türüne göre keskin biçimde ayrıştı: araç protokolleri (G1/G2) 0/8 → 8/8 netliğine kavuşurken, köklü kodlama alışkanlıkları (G3 iç katman defense-in-depth ve G4 <code>tdd_red_before_green</code>) 0/8 direncini sürdürdü.</li>
+</ul>
+<h2>Araştırmanın Dürüst Sınırlılıkları (Limitations)</h2>
+<p>Her sağlam deney gibi bu çalışmanın da sınırlarını açıkça paylaşmak gerekir:</p>
+<ol>
+<li><strong>Disiplin görevlerinde direnç ve tavan (G4):</strong> G4 görevinde kod doğruluğu A/B/C1 koşullarında zaten 9.96–9.99 bandına ulaştı ve modeller TDD skill’ini B’de 0/8, C1’de yalnızca 1/8 çağırdı. Bu nedenle çalışmamız TDD’nin son doğruluğa etkisinden çok <em>"modellerin önce-kod yazma alışkanlığına karşı skill tetiklenme direncini"</em> ölçmüş oldu.</li>
+<li><strong>Temiz kurumsal doküman etkisi (G7/G8):</strong> Test edilen 24 dosyalık iç dokümantasyon yapısı gerçek hayattaki dağınık wikilere kıyasla görece düzenliydi; daha kaotik repolarda Docs vs Skill farkı büyüyebilir.</li>
+<li><strong>Örneklem büyüklüğü ve tek kör değerlendirici:</strong> Her görev×model×koşul hücresinde n=4 tekrar (C2’de n=3) yürütüldü ve 156 kör görsel madde tek insan değerlendirici tarafından puanlandı (çoklu hakem arası uyum ölçülmedi).</li>
+</ol>
+<h2>Geliştirme Ekipleri İçin 5 Somut Çıkarım</h2>
+<ol>
+<li><strong>Skill yatırımlarını önce <code>tool_craft</code> iş akışlarına yapın:</strong> Excel/PDF üretimi, video render, özel CLI/SDK kullanımı ve veritabanı performans protokolleri en yüksek getiriyi (+1.2 ila +4.4 puan) veriyor.</li>
+<li><strong>Süreç/disiplin skill’lerini sadece kurup bırakmayın:</strong> Hata ayıklama ve TDD gibi davranışlar modeller tarafından B koşulunda 0/8 keşfedildi. Bu tür kurallar için açık tetikleyiciler, hook’lar veya görev şablonları gerekir.</li>
+<li><strong>Her şeyi system prompt’a gömmeyin:</strong> Modüler <code>SKILL.md</code> + alt <code>rules/</code> klasörüyle On-Demand (C1) yaklaşımı, Always-On (C2) yaklaşımından daha hızlı, daha ucuz ve daha tutarlı çalışıyor.</li>
+<li><strong>Küçük model + uzman skill kombinasyonunu küçümsemeyin:</strong> Haiku + Skill, doğru alanda skillsiz Sonnet maliyetinin üçte birinden azına daha yüksek geçme oranı sunabiliyor.</li>
+<li><strong>Estetik/yaratıcı skill’leri otomatik test kapılarıyla eşleştirin:</strong> <code>frontend-design</code> bulgusunun gösterdiği gibi, tasarım kalitesini artıran yönergeler mutlaka E2E fonksiyonel test ve WCAG kontrolleriyle dengelenmeli.</li>
+</ol>
+<h2>Teknik Ortam ve Tekrarlanabilirlik</h2>
+<ul>
+<li><strong>Ajan Çalıştırıcısı &amp; Modeller:</strong> Tüm koşular sabitlenmiş <strong>Claude Code CLI 2.1.330</strong> üzerinden, <code>medium</code> effort ayarı, 45 maksimum tur sınırı, <code>--strict-mcp-config</code>, <code>--no-session-persistence</code> ve izin istemi olmadan çalışan <code>dontAsk</code> modu ile <code>claude-sonnet-5-5</code> ve <code>claude-haiku-5-5</code> modellerinde yürütüldü.</li>
+<li><strong>İzole Docker Sandbox:</strong> Her koşu <strong><code>node:22-bookworm-slim</code></strong> tabanlı özel Docker imajı (<code>skilleval-sandbox:latest</code>, yetkisiz <code>runner</code> kullanıcısı) içinde, sıfırdan oluşturulan tek kullanımlık çalışma dizini ve geçici oturum bağlamıyla koşuldu; böylece koşular arasında hiçbir oturum geçmişi veya dosya durumu sızmadı.</li>
+<li><strong>Çevrimdışı Araç &amp; Doğrulama Yığını:</strong> Konteyner içinde ağa ihtiyaç duymayan sabit Python venv (<code>openpyxl 3.1.5</code>, <code>pytest 8.3.4</code>, <code>psycopg2-binary 2.9.10</code>, <code>defusedxml</code>) ve Node modülleri (<code>remotion 4.0.545</code>, <code>playwright 1.49.1</code>, <code>axe-core 4.10.2</code>), ayrıca PostgreSQL, LibreOffice Calc, poppler-utils, ffmpeg ve başsız Chromium hazır tutuldu.</li>
+<li><strong>Koşul İzolasyonu &amp; Telemetri:</strong> Ajanın hangi araçları çağırdığı ve hangi sırayla düzenleme yaptığı <code>PreToolUse</code> / <code>PostToolUse</code> kancaları (<code>hook-events.jsonl</code>) ve <code>stream-json</code> oturum günlükleriyle kaydedildi; A ve C2 koşullarında Skill aracı sert biçimde devre dışı bırakıldı.</li>
+<li><strong>Hakemlik &amp; Görsel Değerlendirme:</strong> Kod rubrikleri <code>jev-1.14.0</code> hakemi ile ters sırayla 2 geçişli kör değerlendirmeden geçti; G1, G2 ve G6 görselleri ise model ve koşul bilgisinin tamamen gizlendiği çevrimdışı arayüzde 156 kör insan puanlamasıyla değerlendirildi.</li>
+<li><strong>Bütünlük Kilidi (<code>freeze.lock.json</code>):</strong> Deney başlamadan önce tüm görevler, skill dosyaları, rubrikler, Docker imajı ve deterministik rastgele sayı tohumu (<code>seed: 20261205</code>) <strong>599 dosyanın SHA-256 özetiyle</strong> <code>main-v1</code> için kilitlendi; orkestrasyon Python + <code>uv</code> tabanlı <code>skilleval</code> CLI ile çalıştırıldı.</li>
+</ul>
+<p>Deneyin tüm kaynak kodunu, kalibrasyon günlüğünü, 8 görev paketini ve 216 koşuluk ham <code>dataset.json</code> çıktısını burada inceleyebilir, kendi skill’lerinizle yeniden çalıştırabilirsiniz: 👉</p>
+<p><a href="https://github.com/ayhanblt/skill-eval"><strong>https://github.com/ayhanblt/skill-eval</strong></a></p>
+<p class="report">Tablolar, ham veriler ve yöntem için tam rapor: <a href="https://github.com/ayhanblt/skill-eval/blob/main/RAPOR.md">skill-eval · RAPOR.md</a></p>
+</article>
+<div class="foot"><a href="../01-subagents/">← Önceki</a><a href="../03-rules-context-memory/">Sonraki →</a></div>
+</main>
+</body>
+</html>

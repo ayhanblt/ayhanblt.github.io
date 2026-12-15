@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Much Do Agent Skills Really Matter? 8 Tasks, 2 Models, 216 Runs · Ayhan Bulut</title>
+<meta name="description" content="8 tasks, 4 conditions, 216 runs. Where a skill makes a difference, and where it gets in the way.">
+<link rel="stylesheet" href="../../../assets/site.css">
+</head>
+<body>
+<nav class="nav">
+<a class="logo" href="../../">ayhan<span>.</span></a>
+<span class="links">
+<a href="../../blog/" aria-current="page">Blog</a>
+<a href="../../cv/">CV</a>
+<a class="lang" href="../../../blog/02-skills/">TR</a>
+</span>
+</nav>
+
+<main class="wrap">
+<header class="head" style="margin-top:28px"><div class="kicker">AI Diaries · Part 02</div><h1>How Much Do Agent Skills Really Matter? 8 Tasks, 2 Models, 216 Runs</h1>
+<div class="meta"><a class="chip" href="../">← All posts</a><a class="chip" href="https://github.com/ayhanblt/skill-eval">Repo: skill-eval</a></div></header>
+<article class="paper article">
+<h2>Haiku + Skills beat unskilled Sonnet at 72% lower cost, discipline skills fired 0% autonomously, and On-Demand beat Always-On.</h2>
+<p><img alt="" src="https://cdn-images-1.medium.com/max/1024/1*WnM1l3QsW0CF8DVGr8CCFw.png" /></p>
+<p>One of the defining ideas in modern coding agents is <strong>Agent Skills (SKILL.md)</strong>: instead of stuffing every project’s system prompt with thousands of tokens of instructions, you package domain expertise into modular skill folders and let the agent load them only when needed.</p>
+<p>It is an elegant architecture. Yet most discussions around Skills rely on vibes rather than controlled evidence:</p>
+<ul>
+<li><strong>Deliverable quality:</strong> Do Skills measurably improve engineering outputs, or are they glorified prompt sugar?</li>
+<li><strong>Autonomous discovery:</strong> When several skills sit in the workspace, do agents actually find and invoke the right one?</li>
+<li><strong>Agent behavior &amp; workflow shift:</strong> Does having a Skill change how the agent works — exploring more carefully before editing with less rework churn — or does it fall back on old habits?</li>
+<li><strong>Speed, consistency &amp; decisiveness:</strong> Do agents reach working solutions faster and more reliably across repetitions (pass^k), or do decisions remain shaky?</li>
+<li><strong>Delivery mechanism:</strong> Is <strong>On-Demand</strong> loading better than <strong>Always-On</strong> system-prompt injection?</li>
+<li><strong>Model leverage:</strong> Can a smaller, cheaper model paired with a Skill beat a stronger model without one?</li>
+<li><strong>Failure modes:</strong> And can a Skill ever <strong>hurt</strong> performance?</li>
+</ul>
+<p>To answer those questions rigorously, I built <strong>skill-eval</strong> and ran <strong>216 isolated Docker runs</strong> across Claude Sonnet 5.5 and Claude Haiku 5.5. The full harness, tasks, hidden graders, calibration log, and raw dataset.json are public at <a href="https://github.com/ayhanblt/skill-eval"><strong>github.com/ayhanblt/skill-eval</strong></a>.</p>
+<h2>Experimental Design: Avoiding Toy Benchmarks and Ceiling Effects</h2>
+<p>Most agent evals suffer from two silent flaws: tasks are too easy (so baselines score 95%+ and hide any real delta), or grading leaks information about which condition produced an artifact. I structured main-v1 around four safeguards:</p>
+<h2>8 Multi-File Tasks Across 4 Archetypes</h2>
+<ul>
+<li><strong>Tool Craft (tool_craft):</strong> Multi-sheet Wall Street Excel financial model (G1 · xlsx) and dynamic data-driven Remotion video (G2 · remotion-best-practices).</li>
+<li><strong>Workflow Discipline (workflow_discipline):</strong> Multi-module production billing bug isolation (G3 · systematic-debugging) and a 14-rule Decimal pricing engine (G4 · test-driven-development).</li>
+<li><strong>Production Engineering (production_engineering):</strong> PostgreSQL query/index/RLS optimization (G5 · supabase-postgres-best-practices) and a botanical conservatory web app (G6 · frontend-design).</li>
+<li><strong>Proprietary Docs vs. Skill (proprietary_custom):</strong> Custom event schema migration (G7) and release-pipeline gate fix (G8) inside a 24-file internal documentation repo.</li>
+</ul>
+<h2>4 Experimental Conditions &amp; Distractor Isolation</h2>
+<ul>
+<li><strong>Condition A (Baseline):</strong> No skills installed.</li>
+<li><strong>Condition B (Installed / Self-Discovery):</strong> 1 target skill + <strong>5 orthogonal distractor skills</strong> installed; the prompt gives zero hints about using any skill.</li>
+<li><strong>Condition C1 (Explicit Invocation):</strong> Same 6 skills installed, and the prompt explicitly tells the agent to invoke the target skill.</li>
+<li><strong>Condition C2 (Always-On Ablation, 4 tasks):</strong> The Skill tool is disabled; top-level SKILL.md text is injected directly into the system prompt at turn 0.</li>
+</ul>
+<h2>Pre-Freeze Calibration &amp; 3-Layer Blind Scoring</h2>
+<ul>
+<li><strong>3 rounds of pre-freeze calibration:</strong> Before running main-v1, I ran 76 Condition-A calibration runs (v1, v2, v3) to remove prompt leaks and raise task difficulty until unassisted baselines stayed below the 9.0 ceiling. All tasks, skills, and the Docker sandbox image were then SHA-256 locked.</li>
+<li><strong>3-layer blind scoring:</strong> Deterministic hidden graders (LibreOffice formula recalculation, ffmpeg/ffprobe audio-fade analysis, real PostgreSQL EXPLAIN ANALYZE, Playwright + axe-core WCAG audits, 20-mutant mutation tests), 2-pass position-swapped blind LLM adjudication (jev-1.14.0), and <strong>156 blind human visual ratings</strong> (G1, G2, G6).</li>
+</ul>
+<p>Total compute across the 216 runs came to <strong>$29.24</strong> API-equivalent (509.8 total agent minutes), with <strong>0 infrastructure errors</strong> and <strong>0 grader errors</strong> (213 completed, plus 2 Haiku turn-budget exhaustions and 1 Haiku timeout on G5).</p>
+<h2>The Big Picture: Overall Results</h2>
+<p>Across the four conditions, headline product scores (/10) and ETS pass rates (≥ 7.0 plus all critical gates) landed as follows:</p>
+<ul>
+<li><strong>Condition A (No Skill,</strong> <strong>n=64):</strong> 8.60 / 10 · <strong>84.4%</strong> pass (54/64) · 12/16 pass^k · 98.7s median · $0.143 cost per pass</li>
+<li><strong>Condition B (Installed / Discovery,</strong> <strong>n=64):</strong> <strong>9.31 / 10</strong> · <strong>95.3%</strong> pass (61/64) · <strong>14/16 pass^k</strong> · <strong>96.0s</strong> median · <strong>$0.135</strong> cost per pass</li>
+<li><strong>Condition C1 (Explicit Skill,</strong> <strong>n=64):</strong> 9.18 / 10 · 90.6% pass (58/64) · 13/16 pass^k · 103.5s median · $0.175 cost per pass</li>
+<li><strong>Condition C2 (Always-On, 4 tasks,</strong> <strong>n=24):</strong> 9.02 / 10 · 91.7% pass (22/24) · 7/8 pass^k · 114.7s median · $0.143 cost per pass</li>
+</ul>
+<p>At first glance, Skills lift average quality by ~+0.6 to +0.7 points. Look one level deeper, though, and that average hides dramatic divergence: task deltas range from <strong>+4.43 down to</strong> <strong>-1.75</strong>.</p>
+<p><img alt="" src="https://cdn-images-1.medium.com/max/1024/1*6IpxlP051zUnG2FFaBSDqA.png" /></p>
+<p><em>Figure 1 — Mean product scores (/10) across all 8 tasks under Conditions A, B, and C1. Tool craft tasks show massive gains while frontend design (G6) regresses.</em></p>
+<h2>Finding 1: Tool Craft Is Where Skills Deliver Massive Leverage</h2>
+<p>Skills produced their strongest lift on tasks governed by strict, non-obvious tooling conventions rather than raw algorithmic reasoning:</p>
+<ul>
+<li><strong>G1 · Excel Financial Model (xlsx):</strong> <strong>All 8 unskilled Condition-A runs failed (0/8,</strong> <strong>5.00/10)</strong>. Both Sonnet and Haiku wrote valid openpyxl formulas, yet 0/8 recalculated cached values via LibreOffice, 0/8 fixed OOXML chart hygiene, and 0/8 applied standard financial styling fills. With the xlsx skill, <strong>Condition B jumped to</strong> <strong>9.43 (8/8) and C1 to</strong> <strong>9.28 (8/8)</strong> (+4.43 points).</li>
+<li><strong>G2 · Remotion Video (remotion-best-practices):</strong> Baseline Condition A averaged <strong>8.11</strong> (0/8 avoided CSS transform: strings in favor of individual translate/scale + Easing, only 1/8 used @remotion/media Audio). Condition B rose to <strong>9.35</strong> and C1 reached <strong>9.57</strong> (8/8 on @remotion/media audio fade).</li>
+<li><strong>G5 · Postgres / RLS Tuning:</strong> Baseline A scored 9.15 (7/8), while B and C1 both hit <strong>9.75 (8/8)</strong>.</li>
+</ul>
+<blockquote>
+<p><strong><em>Key takeaway:</em></strong> <em>Frontier coding models already know Python and TypeScript. What they routinely miss are tacit operational rituals — “recalculate workbook cached values in LibreOffice before delivery” or “use individual transforms instead of CSS transform strings for Studio editing.” That is exactly where a crisp SKILL.md shines.</em></p>
+</blockquote>
+<h2>Finding 2: The Discovery Gap (H1) — Agents Find Tool Skills, Skip Discipline Skills</h2>
+<p>In Condition B, agents had 1 target skill alongside 5 orthogonal distractor skills and received zero prompting about skills. Their autonomous choices revealed a striking split:</p>
+<ul>
+<li><strong>Wrong distractor invocations:</strong> <strong>0 / 64.</strong> Agents never got confused by unrelated skills.</li>
+<li><strong>Overall target discovery rate:</strong> <strong>39 / 64 (60.9%)</strong> (Sonnet 5.5: 65.6%, Haiku 5.5: 56.2%).</li>
+<li><strong>Tool and internal repo skills:</strong> G1-xlsx: <strong>8/8</strong> · G7-event-spec: <strong>8/8</strong> · G8-release-sop: <strong>7/8</strong> · G2-remotion: <strong>6/8</strong> · G5-postgres: <strong>6/8</strong> · G6-frontend: <strong>4/8</strong>.</li>
+<li><strong>Process and discipline skills:</strong> <strong>G3-systematic-debugging:</strong> <strong>0/8</strong> · <strong>G4-tdd-feature:</strong> <strong>0/8</strong>.</li>
+</ul>
+<p><img alt="" src="https://cdn-images-1.medium.com/max/1024/1*biK8uZz7ukY6n814s7w_yw.png" /></p>
+<p><em>Figure 2 — Autonomous target skill invocations out of 8 runs in Condition B. Agents reliably discover tooling and proprietary repo skills, yet completely ignore debugging (G3) and TDD (G4) discipline skills.</em></p>
+<p>Agents reach for a Skill when a task names an unfamiliar format or domain (<em>“build an Excel model”</em>, <em>“render a Remotion video”</em>). When asked to <em>“debug a service”</em> or <em>“implement a feature”</em>, they assume they already know how and never open workflow-discipline skills. Even in Condition C1 — where the prompt explicitly asked to invoke the skill — agents only invoked test-driven-development <strong>1/8</strong> times on G4, and tdd_red_before_green stayed 0/8 across every condition.</p>
+<h2>Finding 3: On-Demand (C1) Beats Always-On Injection (C2) Across Every Metric (H4)</h2>
+<p>To test whether loading skill text via the Skill tool (C1) outperforms pre-loading the exact same SKILL.md into the system prompt (C2), we ran a matched 4-task ablation (G2, G3, G5, G7). <strong>On-Demand</strong> <strong>C1 (n=32) beat Always-On</strong> <strong>C2 (n=24) cleanly:</strong></p>
+<ul>
+<li><strong>Quality &amp; Pass Rate:</strong> C1 scored <strong>9.58 (32/32 = 100% pass)</strong> vs. C2 <strong>9.02 (22/24 = 91.7% pass)</strong> (C2 suffered 1 Haiku timeout and 1 Haiku budget exhaustion on G5).</li>
+<li><strong>Rule Adherence:</strong> C1 <strong>87.5%</strong> vs. C2 <strong>84.4%</strong>.</li>
+<li><strong>Speed &amp; Context Tokens:</strong> C1 finished faster (<strong>99.7s</strong> vs. <strong>114.7s</strong> median) while using <strong>~12% fewer context tokens</strong> (572K vs. 653K mean input+cache tokens).</li>
+</ul>
+<p>Why? Beyond avoiding upfront context bloat, C1 also unlocks <strong>progressive disclosure</strong>. On G2-remotion-display, C2 injected only the top-level SKILL.md, whereas C1 let agents browse supporting rules/*.md reference files inside the skill folder. On the Studio-editable transform &amp; easing check, <strong>C1 passed</strong> <strong>6/8</strong> while <strong>C2 scored</strong> <strong>0/6</strong>.</p>
+<p><img alt="" src="https://cdn-images-1.medium.com/max/1024/1*I_d6TfMhjMaTSdwuIAA7kg.png" /></p>
+<p><em>Figure 3 — Matched comparison on the 4 ablation tasks (G2, G3, G5, G7). On-Demand C1 outperforms Always-On C2 in quality, pass rate, adherence, latency, and token efficiency.</em></p>
+<h2>Finding 4: Haiku + Skill Outperforms Unskilled Sonnet at ~72% Lower Cost (H5)</h2>
+<p>For teams optimizing inference budgets, the model-leverage result was unmistakable:</p>
+<ul>
+<li><strong>Haiku 5.5 + Skill (Condition B):</strong> <strong>9.34 / 10</strong> · <strong>96.9% pass (31/32)</strong> · <strong>$0.052</strong> mean API-equivalent cost per run</li>
+<li><strong>Sonnet 5.5 (Condition A · No Skill):</strong> <strong>8.72 / 10</strong> · <strong>84.4% pass (27/32)</strong> · <strong>$0.185</strong> mean API-equivalent cost per run</li>
+</ul>
+<p>Paired with an installed Skill, <strong>Haiku 5.5 beat unskilled Sonnet 5.5 by</strong> <strong>+0.62 points and</strong> <strong>+12.5 percentage points in pass rate—at roughly</strong> <strong>72% lower cost.</strong></p>
+<p><img alt="" src="https://cdn-images-1.medium.com/max/1024/1*nAA4dBR5Nw9nLvUg3x6XYA.png" /></p>
+<p><em>Figure 4 — Cost-quality Pareto frontier and pass rates across all 8 tasks (n=32 runs per model×condition cell).</em></p>
+<h2>Finding 5: The Honest Negative Result — Why frontend-design Regressed (G6)</h2>
+<p>The most important cautionary finding came from G6 · Frontend Design:</p>
+<ul>
+<li><strong>Condition A (No Skill):</strong> 8.22 / 10 · <strong>7/8</strong> pass</li>
+<li><strong>Condition B (Installed):</strong> 7.90 / 10 · 6/8 pass</li>
+<li><strong>Condition C1 (Explicit Invocation):</strong> <strong>6.48 / 10</strong> · <strong>3/8</strong> pass (-1.75 points!)</li>
+</ul>
+<p>Inspecting the hidden Playwright and axe-core grader logs showed why: frontend-design pushes models toward bold, bespoke layouts, custom typography, and non-template aesthetics. As agents stretched to satisfy that creative ambition in C1, functional reliability cracked—<strong>comparison modal &amp; pass-estimator checks dropped from</strong> <strong>7/8 (A) to</strong> <strong>5/8 (C1)</strong>, and <strong>WCAG contrast checks dropped from</strong> <strong>8/8 (A) to</strong> <strong>6/8 (C1)</strong>.</p>
+<blockquote>
+<p><strong><em>Lesson:</em></strong> <em>Aesthetic Skills can act as a double-edged sword. Unless paired with automated E2E and accessibility gates, nudging an agent to “avoid generic UI and be distinctive” increases the risk of shipping visually ambitious but functionally broken interfaces.</em></p>
+</blockquote>
+<p><img alt="" src="https://cdn-images-1.medium.com/max/1024/1*WgkI7ZsvEulCb1n_FomZrQ.png" /></p>
+<p><em>Figure 5 — Left: Deterministic tool-craft check pass counts surging from 0/8 to 7–8/8 on G1 and G2. Right: G6 modal and WCAG contrast pass rates dropping under explicit frontend-design guidance.</em></p>
+<h2>Proprietary Docs vs. Skill (G7, G8) &amp; Process Discipline (H3)</h2>
+<ul>
+<li><strong>Docs vs. Skill (G7,</strong> <strong>G8):</strong> When given a well-structured 24-file internal documentation tree, unassisted agents already achieved 9.81–9.95 accuracy. Here, Skills helped primarily with <strong>speed rather than correctness</strong> (G7 median time dropped from 67.6s in A to 57.6s in C1; G8 dropped from 77.8s to 59.6s).</li>
+<li><strong>Behavior, Speed &amp; Decisiveness (H3):</strong> Access to Skills increased pre-edit exploration (3.9 → 4.8 / 4.9 read steps before first edit), trimmed rework churn (0.23 → 0.20), and boosted post-edit self-verification (81.2% → 87.5%). Overall median latency improved slightly (98.7s in A to 96.0s in B), while <strong>consistency (pass^k) jumped from</strong> <strong>12/16 (84.4%) to</strong> <strong>14/16 (95.3%)</strong>. Decisiveness split sharply by domain: tool-craft rituals shifted decisively from 0/8 to 8/8 (G1/G2), whereas ingrained coding reflexes—inner-layer defense-in-depth (G3: 0/8) and Red-first TDD (G4: 0/8)—resisted across every condition.</li>
+</ul>
+<h2>Honest Limitations</h2>
+<p>To keep these findings properly scoped:</p>
+<ol>
+<li><strong>G4 ceiling &amp; TDD resistance:</strong> G4 product scores hit 9.96–9.99 across A/B/C1, and the TDD skill was only invoked 1/8 times even in C1. Our evidence speaks to skill-invocation resistance rather than TDD’s effect on correctness.</li>
+<li><strong>Clean internal docs (G7/G8):</strong> Our 24-file proprietary docs repo was relatively well-organized; messier real-world documentation would likely amplify the Skill advantage.</li>
+<li><strong>Sample size &amp; single blind rater:</strong> Each task×model×condition cell had n=4 repetitions (n=3 in C2), and all 156 visual rubric items were scored by a single blinded human evaluator (no inter-rater reliability check).</li>
+</ol>
+<h2>5 Takeaways for Developer Teams</h2>
+<ol>
+<li><strong>Invest in</strong> <strong>tool_craft Skills first:</strong> Document/asset pipelines, specialized SDK conventions, and database tuning rules deliver the highest ROI (+1.2 to +4.4 points).</li>
+<li><strong>Don’t expect agents to auto-trigger workflow-discipline Skills:</strong> Debugging and TDD skills saw 0/8 autonomous invocations in Condition B. Use explicit triggers, hooks, or slash workflows for process enforcement.</li>
+<li><strong>Prefer On-Demand Skills (C1) over Always-On prompts (C2):</strong> Progressive disclosure saves tokens, finishes faster, and unlocks sub-files without cluttering the base context.</li>
+<li><strong>Use Skills as a model-downgrade lever:</strong> Haiku + Skill beat unskilled Sonnet at ~72% lower API-equivalent cost.</li>
+<li><strong>Pair aesthetic Skills with hard verification gates:</strong> Whenever a Skill encourages creative freedom (frontend-design), backstop it with E2E assertions and automated accessibility audits.</li>
+</ol>
+<h2>Technical Environment &amp; Reproducibility</h2>
+<ul>
+<li><strong>Agent Runtime &amp; Models:</strong> Every run executed via pinned <strong>Claude Code CLI 2.1.330</strong> with medium effort, a 45-turn cap, --strict-mcp-config, --no-session-persistence, and dontAsk permission mode across claude-sonnet-5-5 and claude-haiku-5-5.</li>
+<li><strong>Isolated Docker Sandbox:</strong> Each run executed inside a dedicated <strong>node:22-bookworm-slim</strong> Docker image (skilleval-sandbox:latest, non-root runner user) with a fresh workspace copy and an ephemeral per-run config directory, guaranteeing zero cross-run state or session leakage.</li>
+<li><strong>Offline Verification Stack:</strong> The container pre-baked pinned Python (openpyxl 3.1.5, pytest 8.3.4, psycopg2-binary 2.9.10, defusedxml) and Node packages (remotion 4.0.545, playwright 1.49.1, axe-core 4.10.2) alongside PostgreSQL, LibreOffice Calc, poppler-utils, ffmpeg, and headless Chromium.</li>
+<li><strong>Condition Enforcement &amp; Telemetry:</strong> Tool calls and edit/verify order were captured via PreToolUse / PostToolUse hooks (hook-events.jsonl) and stream-json transcripts; the Skill tool was explicitly blocked in Conditions A and C2.</li>
+<li><strong>Blind Adjudication Stack:</strong> Code rubric items were evaluated in 2 position-swapped passes by jev-1.14.0, while G1, G2, and G6 deliverables underwent 156 anonymized human visual ratings with model, condition, and cost stripped.</li>
+<li><strong>Cryptographic Study Lock:</strong> Prior to execution, all tasks, skills, rubrics, Docker image digest, and random seed (20261205) were sealed across <strong>599 SHA-256-hashed files</strong> in freeze.lock.json, orchestrated by the Python + uv skilleval harness.</li>
+</ul>
+<p>All code, task packages, graders, calibration logs, and the full 216-run dataset.json are open-source and reproducible at: 👉</p>
+<p><a href="https://github.com/ayhanblt/skill-eval"><strong>https://github.com/ayhanblt/skill-eval</strong></a></p>
+<p class="report">Full report with tables, raw data and method: <a href="https://github.com/ayhanblt/skill-eval/blob/main/REPORT.md">skill-eval · REPORT.md</a></p>
+</article>
+<div class="foot"><a href="../01-subagents/">← Previous</a><a href="../03-rules-context-memory/">Next →</a></div>
+</main>
+</body>
+</html>

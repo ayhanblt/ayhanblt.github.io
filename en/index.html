@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ayhan Bulut · The runaway photo</title>
+<meta name="description" content="Gather a photo that scattered into five pieces: Ayhan Bulut's projects, research and writing.">
+<style>
+:root{--bg:#121a30;--ink:#11152a;--paper:#fbf0da;--paper2:#f3e2c2;--peach:#f7a072;--teal:#7bd3c7;--txt:#f4ead8}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#121a30}}
+:root[data-theme="dark"]{--bg:#121a30}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:"Avenir Next","Segoe UI",system-ui,sans-serif;line-height:1.5;overflow-x:hidden}
+a{color:inherit}
+</style>
+</head>
+<body>
+<header>
+<nav style="position:fixed;top:0;left:0;right:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;background:linear-gradient(#121a30e6,#121a3000)">
+<a href="../" style="text-decoration:none;font-weight:800;letter-spacing:.04em;color:#fbf0da;font-size:18px">ayhan<span style="color:#f7a072">.</span></a>
+<span style="display:flex;align-items:center;gap:4px;font-size:13.5px;font-weight:700">
+<a href="blog/" style="text-decoration:none;color:#d7dce8;padding:6px 9px">Blog</a>
+<a href="cv/" style="text-decoration:none;color:#d7dce8;padding:6px 9px">CV</a>
+<a href="../" style="text-decoration:none;color:#141a33;background:#fbf0da;border:2px solid #11152a;border-radius:999px;padding:3px 10px;margin-left:4px">TR</a>
+</span>
+</nav>
+</header>
+
+<style>
+.story{position:relative}
+.stage{position:relative}
+.scene{position:relative;min-height:100vh;min-height:100svh;overflow:hidden;display:flex;align-items:flex-end;background:var(--bg)}
+.frame{position:absolute;left:50%;top:50%;width:max(100vw,177.78vh);height:max(100vh,56.25vw);transform:translate(-50%,-50%);transform-origin:50% 50%;will-change:transform}
+.frame img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fx{position:absolute;left:calc(var(--x)*1%);top:calc(var(--y)*1%);pointer-events:none}
+.tw{width:7px;height:7px;margin:-3px;border-radius:50%;background:#fff3cc;box-shadow:0 0 10px 3px #fff3cc88;animation:tw 3s ease-in-out infinite;animation-delay:calc(var(--d,0)*1s)}
+@keyframes tw{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.25)}}
+.glow{width:calc(var(--s,8)*1%);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,214,140,.55),rgba(255,214,140,0) 65%);animation:gl 3.6s ease-in-out infinite;animation-delay:calc(var(--d,0)*1s);mix-blend-mode:screen}
+@keyframes gl{0%,100%{opacity:.55;transform:translate(-50%,-50%) scale(.9)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}}
+.fly{width:8px;height:8px;border-radius:50%;background:#ffe9a0;box-shadow:0 0 12px 4px #ffd76a99;animation:fly 7s ease-in-out infinite alternate,tw 1.8s ease-in-out infinite;animation-delay:calc(var(--d,0)*-1s)}
+@keyframes fly{0%{transform:translate(0,0)}25%{transform:translate(34px,-26px)}50%{transform:translate(-12px,-48px)}75%{transform:translate(26px,-14px)}100%{transform:translate(-30px,8px)}}
+.shoot{width:140px;height:2px;background:linear-gradient(90deg,#fff3cc,transparent);transform:rotate(-24deg);opacity:0;animation:sh 9s linear infinite;animation-delay:calc(var(--d,0)*1s)}
+@keyframes sh{0%,86%{opacity:0;translate:0 0}88%{opacity:1}96%{opacity:0;translate:-260px 115px}100%{opacity:0}}
+.flash{width:16%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#fffbe8 0,rgba(255,251,232,.6) 18%,rgba(255,251,232,0) 62%);opacity:0;animation:fl 5s ease-out infinite;mix-blend-mode:screen}
+@keyframes fl{0%,70%{opacity:0;transform:translate(-50%,-50%) scale(.3)}73%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.5)}}
+.steam{width:4px;height:44px;border-radius:4px;background:linear-gradient(#ffffff00,#ffffffaa,#ffffff00);animation:st 3.2s ease-in-out infinite;animation-delay:calc(var(--d,0)*1s)}
+@keyframes st{0%{opacity:0;transform:translateY(10px) scaleY(.6)}40%{opacity:.9}100%{opacity:0;transform:translateY(-50px) translateX(10px) scaleY(1.2)}}
+.page{width:26px;height:18px;background:#fbf0da;border:2px solid var(--ink);border-radius:3px;animation:pg 11s ease-in-out infinite;animation-delay:calc(var(--d,0)*-1s)}
+@keyframes pg{0%{transform:translate(0,0) rotate(-10deg)}50%{transform:translate(160px,-70px) rotate(25deg)}100%{transform:translate(320px,10px) rotate(-5deg);opacity:0}}
+.sun{width:20%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,226,170,.7),rgba(255,180,140,0) 60%);animation:gl 5s ease-in-out infinite;mix-blend-mode:screen}
+
+.sign{position:relative;z-index:5;margin:0 16px 28px;max-width:440px;background:var(--paper);color:#1d2238;border:4px solid var(--ink);border-radius:14px;padding:18px 18px 16px;box-shadow:7px 7px 0 var(--ink);transform:rotate(-1deg)}
+.sign::before{content:"";position:absolute;top:-13px;left:50%;width:80px;height:22px;margin-left:-40px;background:rgba(247,160,114,.8);border:2px solid var(--ink);transform:rotate(-3deg)}
+.stop{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:#a0583a;font-weight:800}
+.sign h1,.sign h2{font-family:Georgia,"Times New Roman",serif;line-height:1.08;margin:5px 0 8px;color:#141a33}
+.sign h1{font-size:clamp(30px,5.4vw,48px)}
+.sign h2{font-size:clamp(24px,4vw,34px)}
+.sign p{font-size:15.5px;color:#323a52}
+.fin:empty{display:none}
+.fin{margin-top:8px;font-weight:700;color:#355d68!important}
+.count{display:none;margin-top:10px;font-size:13px;font-weight:700;color:#355d68}
+.count b{color:#a0583a}
+.items{list-style:none;margin-top:12px;display:grid;gap:7px}
+.items li{background:var(--paper2);border:2px solid var(--ink);border-radius:10px;padding:8px 11px;font-size:14px}
+.items li::before{content:attr(data-label) ": ";font-weight:800;color:#141a33}
+.sign a,.note a{font-weight:700;text-decoration:underline;text-decoration-color:#f7a072;text-decoration-thickness:3px;text-underline-offset:3px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{display:inline-block;text-decoration:none!important;font-weight:800;font-size:14px;padding:8px 14px;border:3px solid var(--ink);border-radius:999px;background:var(--peach);color:#141a33;box-shadow:3px 3px 0 var(--ink)}
+.btn.alt{background:var(--teal)}
+.btn.ghost{background:#fff8ea}
+.next{position:relative;z-index:5;display:block;margin:-12px 16px 26px auto;max-width:360px;font-family:Georgia,serif;font-style:italic;font-size:16px;color:#fbf0da;text-shadow:0 2px 0 #11152a}
+.scene .art-shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(18,26,48,0) 50%,rgba(18,26,48,.5) 100%)}
+.road{display:grid;gap:5px;margin:10px 0 2px}
+.rd{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:8px;font-size:13.5px;padding:4px 8px;border:2px solid var(--ink);border-radius:8px;background:#fff8ea}
+.rd i{font-style:normal;font-weight:800;color:#7bd3c7;background:#141a33;border-radius:6px;text-align:center;font-size:12px;padding:1px 0}
+.rd em{font-style:normal;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#355d68}
+.rd.wip{background:#fde4cf}.rd.wip em{color:#a0583a}
+.rd.wip i{animation:tw 1.6s ease-in-out infinite}
+.rd.plan{opacity:.55}
+.shelf{display:flex;align-items:flex-end;gap:4px;margin:10px 0 2px;flex-wrap:wrap}
+.spine{display:flex;flex-direction:column;justify-content:flex-end;writing-mode:vertical-rl;transform:rotate(180deg);height:140px;padding:8px 5px;border:2px solid var(--ink);border-radius:4px;font-size:12.5px;font-weight:800;text-decoration:none!important;color:#141a33}
+.spine.on{background:#7bd3c7}.spine.on:nth-child(2n){background:#f7a072}.spine.on:nth-child(3n){background:#e7cfa4}
+.spine.wip{background:repeating-linear-gradient(45deg,#fde4cf 0 8px,#fbf0da 8px 16px)}
+.spine.wip em{font-style:normal;font-weight:600;font-size:11px;margin-top:4px}
+.spine.off{height:110px;background:transparent;border-style:dashed;color:#8a8fa0;width:28px}
+@media (min-width:860px){.sign{margin:0 6vw 7vh}}
+</style>
+
+<main class="story" id="story">
+<div class="stage" id="stage">
+
+<section class="scene pos-bl fit" id="cekim" data-portal="78,62">
+<div class="frame"><img src="../img/1-cekim.svg" alt="A hand takes a photo on a night hillside; a portrait polaroid escapes into the sky."><span class="fx flash" style="--x:85;--y:43"></span><span class="fx tw" style="--x:7;--y:11;--d:.2"></span><span class="fx tw" style="--x:35;--y:9;--d:1.1"></span><span class="fx tw" style="--x:61;--y:20;--d:.6"></span><span class="fx tw" style="--x:94;--y:35;--d:1.8"></span><span class="fx tw" style="--x:24;--y:37;--d:2.3"></span><span class="fx shoot" style="--x:88;--y:6;--d:2"></span><span class="fx glow" style="--x:15;--y:21;--s:16;--d:1"></span></div>
+<div class="art-shade"></div>
+<div class="sign">
+<div class="stop">1 · Flash</div>
+<h1>Hi, I'm Ayhan.</h1>
+<p>Tonight I took my favourite photo. The flash went off and the photo broke into five pieces. Will you help me gather them?</p>
+<div class="count"></div>
+<ul class="items">
+<li class="iz" data-x="51" data-y="29" data-label="Piece">The first piece is right here. About me: I've been building software for about seven years: .NET, React, SQL Server, Node.js. Lately I'm looking for the best way to work with AI coding agents.</li>
+<li data-x="78" data-y="58" data-label="Phone">Only an empty landscape is left on the screen. You'll see what was in the photo at the end.</li>
+</ul>
+</div>
+<span class="next" data-hint="A piece of the photo is here. Find the glowing polaroid.">One of the pieces drifted towards a house with its lights on…</span>
+</section>
+
+<section class="scene pos-tl" id="kloda" data-portal="52,61">
+<div class="frame"><img src="../img/2-kloda.svg" alt="A house with a round window, a padlock lantern, a laptop and a phone showing the same gallery."><span class="fx glow" style="--x:33;--y:56;--s:16"></span><span class="fx glow" style="--x:60;--y:51;--s:9;--d:1.4"></span><span class="fx glow" style="--x:44;--y:41;--s:7;--d:.7"></span><span class="fx tw" style="--x:12;--y:14;--d:.5"></span><span class="fx tw" style="--x:49;--y:10;--d:1.6"></span><span class="fx tw" style="--x:84;--y:31;--d:2.4"></span><span class="fx tw" style="--x:95;--y:41;--d:1"></span></div>
+<div class="art-shade"></div>
+<div class="sign">
+<div class="stop">2 · Home</div>
+<h2>Kloda</h2>
+<p>A piece took shelter in this house. Kloda is my open-source app for keeping your photos on your own devices, not on someone else's server.</p>
+<div class="count"></div>
+<ul class="items">
+<li class="iz" data-x="30" data-y="57" data-label="Piece">The second piece slipped in through the window. Kloda is the project I've put the most into; you'll see why at the end.</li>
+<li data-x="60" data-y="51" data-label="Lock">Local-first and end-to-end encrypted. Devices pair with a QR code, and the keys stay with you.</li>
+<li data-x="74" data-y="63" data-label="Every device">Android, iOS, macOS and Windows. Your NAS, your own cloud or your own computer. <a href="https://kloda.app">kloda.app</a> · <a href="https://github.com/ayhanblt/kloda">source code</a></li>
+</ul>
+</div>
+<span class="next" data-hint="A piece of the photo is here. Find the glowing polaroid.">Where were the tools that built this house made? Far away, a workshop's lanterns are lit…</span>
+</section>
+
+<section class="scene pos-tl" id="atolye" data-portal="79,57">
+<div class="frame"><img src="../img/4-atolye.svg" alt="A workshop with lanterns, a workbench, gears, books and a signpost with arrows."><span class="fx glow" style="--x:17;--y:32;--s:5"></span><span class="fx glow" style="--x:29;--y:31;--s:5;--d:.8"></span><span class="fx glow" style="--x:41;--y:33;--s:5;--d:1.6"></span><span class="fx glow" style="--x:53;--y:32;--s:5;--d:2.4"></span><span class="fx glow" style="--x:66;--y:30;--s:5;--d:.4"></span><span class="fx glow" style="--x:84;--y:31;--s:5;--d:1.2"></span><span class="fx glow" style="--x:64;--y:57;--s:12;--d:2"></span><span class="fx tw" style="--x:23;--y:9;--d:.5"></span><span class="fx tw" style="--x:47;--y:14;--d:1.5"></span><span class="fx tw" style="--x:64;--y:9;--d:2.5"></span></div>
+<div class="art-shade"></div>
+<div class="sign">
+<div class="stop">3 · Workshop</div>
+<h2>The open-source bench</h2>
+<p>This is where I build the tools I need, then open them up for everyone.</p>
+<div class="count"></div>
+<ul class="items">
+<li class="iz" data-x="86" data-y="46" data-label="Piece">The third piece is caught on the signpost. There's a note on the back: "Which tool works when?"</li>
+<li data-x="29" data-y="59" data-label="Gears"><a href="https://github.com/ayhanblt/ay-pi">ay-pi</a>: the right model for every prompt. A routing extension for a coding agent.</li>
+<li data-x="47" data-y="56" data-label="Gift machine"><a href="https://doppapp.com">DoppApp</a>: discover products you love and share your wishlist with friends.</li>
+<li data-x="64" data-y="57" data-label="Lantern"><a href="https://github.com/ayhanblt/nano-js-bundle">nano-js-bundle</a>: a tiny chat widget you add to any site with one line.</li>
+<li data-x="65" data-y="78" data-label="Books"><a href="https://github.com/ayhanblt/ReactAtlas">ReactAtlas</a>: a RAG engine that searches the React and Next.js docs.</li>
+</ul>
+</div>
+<span class="next" data-hint="A piece of the photo is here. Find the glowing polaroid.">The answer to the note is up at the observatory…</span>
+</section>
+
+<section class="scene pos-tl" id="gozlemevi" data-portal="30,70">
+<div class="frame"><img src="../img/3-gozlemevi.svg" alt="An observatory with a telescope, a bar chart on a board, a lab table with flasks and two little robots."><span class="fx glow" style="--x:24;--y:62;--s:10"></span><span class="fx glow" style="--x:75;--y:58;--s:12;--d:1.2"></span><span class="fx shoot" style="--x:70;--y:10;--d:4"></span><span class="fx tw" style="--x:9;--y:13;--d:.3"></span><span class="fx tw" style="--x:47;--y:13;--d:1.3"></span><span class="fx tw" style="--x:73;--y:19;--d:2.1"></span><span class="fx tw" style="--x:90;--y:37;--d:.9"></span></div>
+<div class="art-shade"></div>
+<div class="sign">
+<div class="stop">4 · Observatory</div>
+<h2>Measure, don't guess</h2>
+<p>My question: which coding-agent setup works better for which task, under which conditions, and at what cost? Each week I test one and measure it.</p>
+<div class="count"></div>
+<ul class="items">
+<li class="iz" data-x="82" data-y="36" data-label="Piece">The fourth piece is caught on the end of the telescope.</li>
+<li data-x="51" data-y="60" data-label="Board">The nine-week roadmap:<span class="road"><span class="rd done"><i>01</i><b><a href="https://github.com/ayhanblt/subagent-context-test">Subagents</a></b><em>published</em></span><span class="rd done"><i>02</i><b><a href="https://github.com/ayhanblt/skill-eval">Skills</a></b><em>published</em></span><span class="rd done"><i>03</i><b><a href="https://github.com/ayhanblt/context-rules-memory-eval">Rules, Context &amp; Memory</a></b><em>published</em></span><span class="rd done"><i>04</i><b><a href="https://github.com/ayhanblt/hooks-guardrails-eval">Hooks &amp; Guardrails</a></b><em>published</em></span><span class="rd wip"><i>05</i><b><a href="https://github.com/ayhanblt/sdd-artifacts-planning-eval">SDD, Artifacts, Planning &amp; TDD</a></b><em>coming soon</em></span><span class="rd plan"><i>06</i><b>MCP &amp; Tool Integrations</b><em>planned</em></span><span class="rd plan"><i>07</i><b>AI Testing &amp; Verification</b><em>planned</em></span><span class="rd plan"><i>08</i><b>AI Code Review</b><em>planned</em></span><span class="rd plan"><i>09</i><b>Harness Engineering</b><em>planned</em></span></span></li>
+<li data-x="41" data-y="28" data-label="Telescope"><a href="https://github.com/ayhanblt/agent-eval-core">agent-eval-core</a>: the rig under every experiment. Same tasks, a sandbox, and a judge who doesn't know who did the work.</li>
+</ul>
+</div>
+<span class="next" data-hint="A piece of the photo is here. Find the glowing polaroid.">Everything I measure gets written down. The library's light is on…</span>
+</section>
+
+<section class="scene pos-bl" id="kutuphane" data-portal="68,77">
+<div class="frame"><img src="../img/6-kutuphane.svg" alt="A library tower at night; books in arched windows, open books flying like birds."><span class="fx glow" style="--x:66;--y:47;--s:18"></span><span class="fx glow" style="--x:73;--y:46;--s:8;--d:1.5"></span><span class="fx page" style="--x:12;--y:30;--d:2"></span><span class="fx page" style="--x:30;--y:18;--d:7"></span><span class="fx tw" style="--x:6;--y:16;--d:.3"></span><span class="fx tw" style="--x:32;--y:10;--d:1.2"></span><span class="fx tw" style="--x:89;--y:38;--d:2.2"></span></div>
+<div class="art-shade"></div>
+<div class="sign">
+<div class="stop">5 · Library</div>
+<h2>Blog</h2>
+<p>I don't count a measurement as done until it's written up. The findings live here, shelf by shelf.</p>
+<div class="count"></div>
+<ul class="items">
+<li class="iz" data-x="66" data-y="54" data-label="Piece">The fifth and last piece is tucked between two books.</li>
+<li data-x="58" data-y="40" data-label="Shelves">The series so far:<span class="shelf"><a class="spine on" href="blog/01-subagents/">01 · Subagents</a><a class="spine on" href="blog/02-skills/">02 · Skills</a><a class="spine on" href="blog/03-rules-context-memory/">03 · Rules, Context &amp; Memory</a><a class="spine on" href="blog/04-hooks-guardrails/">04 · Hooks &amp; Guardrails</a><span class="spine wip">05 · SDD, Artifacts, Planning &amp; TDD<em>coming soon</em></span><span class="spine off">06</span><span class="spine off">07</span><span class="spine off">08</span><span class="spine off">09</span></span>All of them are on the <a href="blog/">blog</a>.</li>
+<li data-x="68" data-y="77" data-label="Door">I share new posts on LinkedIn and Medium too. <a href="#">LinkedIn</a> · <a href="#">Medium</a></li>
+</ul>
+</div>
+<span class="next" data-hint="A piece of the photo is here. Find the glowing polaroid.">Pages turn into birds and fly off. Morning is coming…</span>
+</section>
+
+<section class="scene pos-tc center" id="varis" data-portal="50,48">
+<div class="frame"><img src="../img/8-aile.svg" alt="A couple seen from behind on a hilltop at dawn, two calico cats between them, watching the sunrise."><span class="fx sun" style="--x:50;--y:52"></span><span class="fx glow" style="--x:50;--y:52;--s:22;--d:.5"></span><span class="fx tw" style="--x:15;--y:10;--d:.3"></span><span class="fx tw" style="--x:70;--y:7;--d:1.4"></span><span class="fx tw" style="--x:85;--y:22;--d:2.2"></span></div>
+<div class="art-shade"></div>
+<div class="sign">
+<div class="stop">6 · Dawn</div>
+<h2>The photo is found.</h2>
+<p>This was the runaway photo: our happy family portrait. I wrote Kloda so that photos like this never get lost on someone else's server.</p><p class="fin" data-all="You found all five pieces." data-some="A few pieces slipped by, but the photo is here anyway."></p>
+<div class="count"></div>
+<ul class="items">
+<li data-x="37" data-y="66" data-label="Me">If you'd like to work together, my CV is here: <a href="cv/">CV</a>. Let's talk about a project or a role: <a href="#">email</a></li>
+<li data-x="57" data-y="72" data-label="Happy family portrait">They see every product first, in the kitchen, while it's still steaming. Misa sometimes even helps by stepping on the keyboard.</li>
+</ul><div class="btns"><a class="btn" href="https://github.com/ayhanblt">GitHub</a><a class="btn alt" href="cv/">CV</a><a class="btn ghost" href="#">LinkedIn</a><a class="btn ghost" href="#">Email</a></div>
+</div>
+
+</section>
+
+</div>
+</main>
+
+<style>
+.hud,.dots,.note,.fg,.scrollcue{display:none}
+.js .story{height:calc(var(--n,7)*85vh)}
+.js .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.js .scene{position:absolute;inset:0;min-height:0;visibility:hidden;display:block}
+.js .scene.cur,.js .scene.nx{visibility:visible}
+.js .scene.nx{z-index:3}
+.js .scene .art-shade{background:radial-gradient(ellipse at 50% 45%,rgba(18,26,48,0) 55%,rgba(10,14,30,.5) 100%)}
+.js .items{display:none}
+.scene.fit{background:radial-gradient(ellipse at 60% 40%,#2a3a5e,#1b2440 70%)}
+.js .scene.fit .frame img{border-radius:22px;border:4px solid #11152a;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.js .scene.fit .art-shade{display:none}
+.js .count{display:block}
+.js .sign{position:absolute;margin:0;max-width:min(380px,calc(100vw - 32px));padding:14px 16px 12px;opacity:0;transition:opacity .5s,transform .6s cubic-bezier(.2,.9,.3,1.2);transform-origin:50% -20px;transform:translateY(-14px) rotate(-1.5deg)}
+.js .pos-tl .sign{top:66px;left:20px}
+.js .pos-bl .sign{bottom:84px;left:20px}
+.js .pos-tc .sign{top:66px;left:20px}
+.js .scene.center{background:linear-gradient(#F8C5AE 50%,#397C65 50%)}
+.js .scene.center .art-shade{display:none}
+.js .scene.show .sign{opacity:1;transform:rotate(-1.5deg);animation:swing 4s ease-in-out infinite}
+@keyframes swing{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(.6deg)}}
+.js .sign p{font-size:14.5px}
+.js .next{position:absolute;left:50%;bottom:24px;margin:0;width:max-content;max-width:calc(100vw - 40px);text-align:center;transform:translate(-50%,10px);opacity:0;transition:opacity .6s,transform .6s;font-size:clamp(16px,2.4vw,22px);background:rgba(17,21,42,.78);padding:10px 18px;border-radius:12px;border:2px solid #fbf0da33}
+.js .scene.tease .next{opacity:1;transform:translate(-50%,0)}
+.js .next.hinting{border-color:#f7a072;color:#ffd9bd}
+.js .hs{position:absolute;z-index:4;left:calc(var(--x)*1%);top:calc(var(--y)*1%);width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:3px solid #fff3d6;background:rgba(123,211,199,.88);box-shadow:0 0 0 4px rgba(17,21,42,.7),0 0 22px 6px rgba(123,211,199,.45);cursor:pointer;opacity:0;transform:scale(.4);transition:opacity .4s,transform .4s cubic-bezier(.2,.9,.3,1.4)}
+.js .hs::before{content:"?";position:absolute;inset:0;display:grid;place-items:center;font:800 22px/1 Georgia,serif;color:#11152a}
+.js .hs::after{content:"";position:absolute;inset:-12px;border-radius:50%;border:3px solid #7bd3c7;animation:ping 2.2s ease-out infinite}
+@keyframes ping{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(1.5)}}
+.js .hs.iz{border-radius:6px;width:42px;height:50px;margin:-25px 0 0 -21px;background:#fff8ea;border:3px solid #11152a;box-shadow:0 0 0 3px #f7a072,0 0 26px 8px rgba(247,160,114,.6)}
+.js .hs.iz::before{content:"";inset:5px 5px 13px 5px;background:linear-gradient(160deg,#cfc4ae 0 50%,#d9cfba 50%);border:2px solid #11152a;border-radius:2px}
+.js .hs.iz::after{border-radius:10px;border-color:#f7a072}
+.js .hs.iz.hint{animation:wob 1.2s ease-in-out infinite}
+@keyframes wob{0%,100%{rotate:-6deg}50%{rotate:6deg}}
+.js .hs span{position:absolute;left:50%;top:-34px;transform:translateX(-50%);white-space:nowrap;background:#fbf0da;color:#141a33;border:2px solid var(--ink);border-radius:8px;padding:2px 8px;font:700 12.5px/1.4 system-ui;opacity:0;transition:opacity .2s;pointer-events:none}
+.js .hs:hover span,.js .hs:focus-visible span{opacity:1}
+.js .hs.found{background:rgba(251,240,218,.95)}
+.js .hs.found::before{content:"✓";font:800 18px/1 system-ui}
+.js .hs.found::after{animation:none;opacity:0}
+.js .hs.iz.found{box-shadow:0 0 0 3px #7bd3c7}
+.js .hs.iz.found::before{content:"";background:linear-gradient(160deg,#7bd3c7 0 45%,#f7a072 45% 70%,#355d68 70%)}
+.js .scene.show .hs{opacity:1;transform:scale(1)}
+.js .fg{display:block;position:absolute;left:-4%;right:-4%;bottom:-2%;z-index:6;pointer-events:none;will-change:transform}
+.js .fg svg{width:100%;height:auto;display:block}
+.js .hud{display:block;position:fixed;z-index:25;top:60px;right:14px;width:118px;background:#fff8ea;border:3px solid var(--ink);border-radius:5px;box-shadow:5px 5px 0 var(--ink);padding:6px 6px 4px;transform:rotate(4deg);transition:transform .8s cubic-bezier(.2,.9,.3,1.3)}
+.js .hud svg{display:block;width:100%;height:auto;border:2px solid var(--ink)}
+.js .hud .fog{transition:opacity 1.2s}
+.js .hud .fog.off{opacity:0}
+.js .hud small{display:block;text-align:center;font:800 11px/1.6 system-ui;color:#141a33;letter-spacing:.04em}
+.js .hud.done{transform:rotate(-3deg) scale(1.6);transform-origin:100% 0}
+.js .hud.pop{animation:pop .7s}
+@keyframes pop{40%{transform:rotate(-8deg) scale(1.25)}}
+.js .dots{display:flex;position:fixed;z-index:25;left:12px;top:50%;transform:translateY(-50%);flex-direction:column;gap:12px}
+.js .dots a{display:block;width:12px;height:12px;border-radius:50%;border:2px solid #fbf0da;background:rgba(17,21,42,.4)}
+.js .dots a.seen{background:#7bd3c7;border-color:#7bd3c7}
+.js .dots a.on{background:#f7a072;border-color:#f7a072;transform:scale(1.3)}
+.js .note{display:block;position:fixed;z-index:28;left:50%;bottom:18px;width:min(460px,calc(100vw - 24px));max-height:62vh;overflow:auto;background:var(--paper);color:#1d2238;border:4px solid var(--ink);border-radius:14px;box-shadow:7px 7px 0 var(--ink);padding:16px 18px 14px;transform:translate(-50%,150%) rotate(1deg);transition:transform .45s cubic-bezier(.2,.9,.3,1.2)}
+.js .note.open{transform:translate(-50%,0) rotate(1deg)}
+.js .note h3{font:800 12px/1.4 system-ui;letter-spacing:.14em;text-transform:uppercase;color:#a0583a;margin-bottom:6px;padding-right:34px}
+.js .note.iz h3{color:#2f7f75}
+.js .note div{font-size:15px;color:#2b324a}
+.js .note button{position:absolute;top:8px;right:10px;width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);background:#fff8ea;font:800 16px/1 system-ui;cursor:pointer;color:#141a33}
+.js .scrollcue{display:block;position:fixed;z-index:20;left:50%;bottom:22px;transform:translateX(-50%);font:700 13px/1.4 system-ui;color:#fbf0da;text-align:center;letter-spacing:.06em;transition:opacity .4s;pointer-events:none}
+.js .scrollcue i{display:block;margin:4px auto 0;width:22px;height:34px;border:2px solid #fbf0da;border-radius:12px;position:relative}
+.js .scrollcue i::after{content:"";position:absolute;left:50%;top:6px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:#f7a072;animation:cue 1.6s ease-in-out infinite}
+@keyframes cue{60%{transform:translateY(10px);opacity:0}}
+.js .scrollcue.gone{opacity:0}
+@media (max-width:700px){
+.js .story{height:calc(var(--n,7)*240vh)}
+.js .hud.done{bottom:14px;transform:rotate(-3deg) scale(1.1)}
+.js .pos-tl .sign,.js .pos-bl .sign,.js .pos-tc .sign{top:56px;bottom:auto;left:12px;right:12px;max-width:none;padding:10px 12px 9px}
+.js .sign::before{display:none}
+.js .sign h1{font-size:26px}.js .sign h2{font-size:22px}.js .sign p{font-size:13.5px}
+.js .scene.mini .sign h1,.js .scene.mini .sign h2,.js .scene.mini .sign>p:not(.fin){display:none}
+.js .scene.mini .sign .count{margin-top:3px}
+.js .hud{width:70px;top:auto;bottom:80px;right:10px}
+.js .hud.done{transform-origin:100% 100%}
+.js .dots{display:none}
+.js .hs{width:42px;height:42px;margin:-21px 0 0 -21px}
+.js .next{font-size:15px}
+.js .scene#varis .btns{display:none}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+
+<div class="hud" id="hud">
+<svg viewBox="0 0 80 45" aria-hidden="true"><image href="../img/8-aile.svg" width="80" height="45" preserveAspectRatio="xMidYMid slice"/><g id="fogs"><path class="fog" d="M0 0H16V45H0Z" fill="#cfc4ae"/><path class="fog" d="M16 0H32V45H16Z" fill="#d9cfba"/><path class="fog" d="M32 0H48V45H32Z" fill="#cfc4ae"/><path class="fog" d="M48 0H64V45H48Z" fill="#d9cfba"/><path class="fog" d="M64 0H80V45H64Z" fill="#cfc4ae"/></g></svg>
+<small id="hudtxt">0/5</small>
+</div>
+<nav class="dots" id="dots" aria-label="Duraklar"></nav>
+<div class="note" id="note" role="dialog" aria-live="polite"><button type="button" aria-label="Close">×</button><h3></h3><div></div></div>
+<div class="scrollcue" id="cue">Scroll to gather the pieces<i></i></div>
+
+<script>
+(function(){
+var C={"count": "{f}/{t} clues · {iz}", "izy": "<b>piece found</b>", "izn": "piece not found yet", "hud": "Pieces", "done": "Photo complete", "tap": "Tap the glowing spots."};
+var D=document.documentElement;D.classList.add('js');
+var story=document.getElementById('story'),stage=document.getElementById('stage');
+var S=[].slice.call(document.querySelectorAll('.scene')),N=S.length;
+story.style.setProperty('--n',N);
+var hud=document.getElementById('hud'),hudtxt=document.getElementById('hudtxt');
+var fogs=[].slice.call(document.querySelectorAll('#fogs .fog')),dots=document.getElementById('dots');
+var note=document.getElementById('note'),cue=document.getElementById('cue');
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var found=S.map(function(){return 0}),totals=[],izIdx=[],izFound=[],izCount=0,seen=[];
+var data=S.map(function(s,i){
+  var p=(s.getAttribute('data-portal')||'50,50').split(',').map(Number);
+  var fr=s.querySelector('.frame'),lis=[].slice.call(s.querySelectorAll('.items li'));
+  totals[i]=lis.filter(function(l){return !l.classList.contains('iz')}).length;
+  var izb=null;
+  lis.forEach(function(li){
+    var iz=li.classList.contains('iz');
+    var b=document.createElement('button');b.type='button';b.className='hs'+(iz?' iz':'');
+    b.style.setProperty('--x',li.dataset.x);b.style.setProperty('--y',li.dataset.y);
+    b.setAttribute('aria-label',li.dataset.label);
+    var sp=document.createElement('span');sp.textContent=li.dataset.label;b.appendChild(sp);
+    b.addEventListener('click',function(e){e.stopPropagation();openNote(i,li,b,iz)});
+    fr.appendChild(b);if(iz)izb=b;
+  });
+  if(izb){izIdx[i]=izCount++;}
+  var a=document.createElement('a');a.href='#';a.setAttribute('aria-label',s.querySelector('.stop').textContent);
+  a.addEventListener('click',function(e){e.preventDefault();go(i)});dots.appendChild(a);
+  var nx=s.querySelector('.next');
+  return {sign:s.querySelector('.sign'),hs:[].slice.call(fr.querySelectorAll('.hs')),sbMax:0,fit:s.classList.contains('fit'),ctr:s.classList.contains('center'),s:s,fr:fr,px:p[0]/100,py:p[1]/100,izb:izb,next:nx,nextTxt:nx?nx.textContent:''};
+});
+var dl=[].slice.call(dots.children);
+function count(i){var c=S[i].querySelector('.count');
+  var txt=C.count.replace('{f}',found[i]).replace('{t}',totals[i]);
+  if(data[i].izb){txt=txt.replace('{iz}',izFound[i]?C.izy:C.izn);}else{txt=txt.replace(' · {iz}','');}
+  c.innerHTML=txt+(found[i]+(izFound[i]?1:0)===0?' · '+C.tap:'');}
+S.forEach(function(s,i){count(i)});
+function hudUpdate(){var k=izFound.filter(Boolean).length;hudtxt.textContent=C.hud+' '+k+'/'+izCount;
+  hud.classList.remove('pop');void hud.offsetWidth;hud.classList.add('pop');}
+function openNote(i,li,b,iz){
+  note.querySelector('h3').textContent=li.dataset.label;
+  note.querySelector('div').innerHTML=li.innerHTML;
+  note.classList.toggle('iz',iz);note.classList.add('open');note.scrollTop=0;
+  if(!b.classList.contains('found')){b.classList.add('found');
+    if(iz){izFound[i]=true;var f=fogs[izIdx[i]];if(f)f.classList.add('off');hudUpdate();}
+    else found[i]++;
+    count(i);}
+}
+function closeNote(){note.classList.remove('open')}
+note.querySelector('button').addEventListener('click',closeNote);
+note.addEventListener('click',function(e){e.stopPropagation()});
+stage.addEventListener('click',closeNote);
+function go(i){var H=story.offsetHeight-innerHeight;var prog=(i+0.12)/(N-0.4);scrollTo({top:story.offsetTop+prog*H,behavior:reduce?'auto':'smooth'})}
+var mx=0,my=0,tmx=0,tmy=0;
+addEventListener('pointermove',function(e){if(e.pointerType!=='mouse')return;tmx=e.clientX/innerWidth-.5;tmy=e.clientY/innerHeight-.5;req()});
+function cl(v){return v<0?0:v>1?1:v}
+function ease(v){return v<.5?2*v*v:1-Math.pow(-2*v+2,2)/2}
+function lerp(a,b,t){return a+(b-a)*t}
+var lastIdx=-1,finished=false,sp=-1;
+function cam(d,t,dive,vw,vh){
+  var fit=d.fit,ctr=d.ctr,Fw;
+  var mob=vw<=700,zt=0,zb=vh;
+  if(mob&&(fit||ctr)){var sh=d.sign.offsetHeight;if(!d.s.classList.contains('mini')&&sh>d.sbMax)d.sbMax=sh;zt=56+Math.max(d.sbMax,sh)+12;zb=vh-96;}
+  if(fit)Fw=vw>700?Math.min(vw*.86,(vh-120)*16/9):Math.min(vh*.5,zb-zt)*16/9;else if(ctr)Fw=vw>700?Math.max(vw,vh*16/9):Math.min(vw/0.42,(zb-zt)*16/9);else Fw=Math.max(vw,vh*16/9);
+  var Fh=Fw*9/16;
+  d.fr.style.width=fit||ctr?Fw+'px':'';d.fr.style.height=fit||ctr?Fh+'px':'';
+  var s=fit?1+0.03*t:1.1+0.04*t;
+  var rx=Math.max(0,(Fw*s-vw)/2),ry=Math.max(0,(Fh*s-vh)/2);
+  var pt=ease(cl(t/0.72));
+  var tx=lerp(rx,-rx,pt)+mx*-(fit?40:70),ty=lerp(ry*.4,-ry*.4,pt)+my*-(fit?26:44);
+  if(ctr){tx=mx*-30;ty=(Fh*s>vh?(vh-Fh*s)/2:0)+my*-18;}
+  if(mob&&(fit||ctr))ty=(zt+zb)/2-vh/2;
+  var rot=mx*(fit?3:1.6);
+  if(dive>0){var e=ease(dive);s=s*(1+e*e*2.2);
+    tx=lerp(tx,-(d.px*Fw-Fw/2)*s,e);ty=lerp(ty,-(d.py*Fh-Fh/2)*s,e);}
+  d.fr.style.transform='translate(-50%,-50%) translate('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px) scale('+s.toFixed(4)+') rotate('+rot.toFixed(2)+'deg)';
+  if(mob&&!fit&&!ctr){var sb=d.s.classList.contains('show')?d.sign.getBoundingClientRect().bottom+8:0;
+    d.hs.forEach(function(b){var y=vh/2+ty+(parseFloat(b.style.getPropertyValue('--y'))/100*Fh-Fh/2)*s-25,o=sb>y?(sb-y)/s:0;b.style.translate=o?'0 '+o.toFixed(1)+'px':'';});}
+  return {x:vw/2+tx+(d.px*Fw-Fw/2)*s,y:vh/2+ty+(d.py*Fh-Fh/2)*s};
+}
+var ticking=false;function req(){if(!ticking){ticking=true;requestAnimationFrame(frame)}}
+function finale(){
+  if(finished)return;finished=true;
+  fogs.forEach(function(f){f.classList.add('off')});
+  var k=izFound.filter(Boolean).length;hudtxt.textContent=C.done;hud.classList.add('done');
+  var fin=document.querySelector('.fin');if(fin)fin.textContent=k>=izCount?fin.dataset.all:fin.dataset.some;
+}
+function frame(){
+  ticking=false;mx+=(tmx-mx)*.09;my+=(tmy-my)*.09;
+  if(Math.abs(tmx-mx)>.002||Math.abs(tmy-my)>.002)req();
+  var vw=innerWidth,vh=innerHeight,H=story.offsetHeight-vh;
+  var tp=cl((scrollY-story.offsetTop)/H);if(sp<0||reduce)sp=tp;else{sp+=(tp-sp)*.14;if(Math.abs(tp-sp)<.00005)sp=tp;else req();}
+  var prog=sp,P=prog*(N-0.4);
+  var idx=Math.min(N-1,Math.floor(P)),t=P-idx;
+  if(idx!==lastIdx){closeNote();lastIdx=idx;}
+  cue.classList.toggle('gone',P>0.08);
+  var dive=idx<N-1?cl((t-0.7)/0.3):0;
+  var w=idx<N-1?cl((t-0.8)/0.2):0;
+  var cc=null;
+  S.forEach(function(s,i){
+    var on=i===idx,nx=i===idx+1&&w>0,d=data[i];
+    s.classList.toggle('cur',on);s.classList.toggle('nx',nx);
+    if(!on&&!nx){s.style.clipPath='';s.classList.remove('show','tease');return;}
+    if(on){
+      s.style.clipPath='';s.style.opacity='';
+      cc=cam(d,t,reduce?0:dive,vw,vh);
+      s.classList.toggle('show',t<0.72&&(i===0||t>0.03));
+      var hinting=d.izb&&!izFound[i]&&t>0.45;
+      if(d.next){d.next.textContent=hinting?d.next.dataset.hint:d.nextTxt;d.next.classList.toggle('hinting',!!hinting);}
+      if(d.izb)d.izb.classList.toggle('hint',!!hinting);
+      s.classList.toggle('tease',i<N-1&&((t>0.45&&t<0.72&&hinting)||(t>0.6&&t<0.88&&!hinting)));
+      s.classList.toggle('mini',t>0.22&&!d.ctr);
+      if(seen.indexOf(i)<0&&t>0.2)seen.push(i);
+      if(i===N-1&&t>0.18)finale();
+    }
+    if(nx){
+      cam(d,0,0,vw,vh);
+      var c2=cc||{x:vw/2,y:vh/2},r=ease(w)*Math.hypot(vw,vh)*1.1;
+      s.style.clipPath=reduce?'':'circle('+r.toFixed(0)+'px at '+c2.x.toFixed(0)+'px '+c2.y.toFixed(0)+'px)';
+      s.style.opacity=reduce?w:1;
+      s.classList.remove('show','tease');
+    }
+  });
+  dl.forEach(function(a,j){a.classList.toggle('on',j===idx);a.classList.toggle('seen',seen.indexOf(j)>=0)});
+}
+addEventListener('scroll',req,{passive:true});addEventListener('resize',req);
+addEventListener('keydown',function(e){if(e.key==='Escape')closeNote()});
+hudtxt.textContent=C.hud+' 0/'+izCount;
+frame();
+})();
+</script>
+</body>
+</html>

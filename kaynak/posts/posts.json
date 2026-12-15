@@ -1,0 +1,81 @@
+[
+ {
+  "no": "01",
+  "slug": "01-subagents",
+  "repo": "subagent-context-test",
+  "status": "done",
+  "tr": {
+   "title": "Subagent’ınız kurallarınızı biliyor mu?",
+   "summary": "52 koşu, 4 harness, 2 model ailesi. Kurallar alt agent'a giderken nerede kayboluyor?"
+  },
+  "en": {
+   "title": "Subagent context loss: model, delegation or harness?",
+   "summary": "52 runs, 4 harnesses, 2 model families. Where do the rules get lost on the way to a subagent?"
+  },
+  "series": "ai",
+  "branch": "main"
+ },
+ {
+  "no": "02",
+  "slug": "02-skills",
+  "repo": "skill-eval",
+  "status": "done",
+  "tr": {
+   "title": "Agent Skills Ne Kadar Fark Yaratıyor? 8 Görev, 2 Model, 216 Koşu",
+   "summary": "8 görev, 4 koşul, 216 koşu. Hangi skill nerede fark yaratıyor, nerede yük oluyor?"
+  },
+  "en": {
+   "title": "How Much Do Agent Skills Really Matter? 8 Tasks, 2 Models, 216 Runs",
+   "summary": "8 tasks, 4 conditions, 216 runs. Where a skill makes a difference, and where it gets in the way."
+  },
+  "series": "ai",
+  "branch": "main"
+ },
+ {
+  "no": "03",
+  "slug": "03-rules-context-memory",
+  "repo": "context-rules-memory-eval",
+  "status": "done",
+  "tr": {
+   "title": "Rules, Context ve Memory: Ne Zaman Fayda, Ne Zaman Risk?",
+   "summary": "3 faz, 6 görev, 272 koşu. Kısa kural mı, şişkin kural mı; uzun oturum mu, handoff mu; taze mi, bayat hafıza mı?"
+  },
+  "en": {
+   "title": "Rules, Context, and Memory: When Do They Help, and When Do They Hurt?",
+   "summary": "3 phases, 6 tasks, 272 runs. Lean or bloated rules, one long session or a handoff, fresh or stale memory."
+  },
+  "series": "ai",
+  "branch": "main"
+ },
+ {
+  "no": "04",
+  "slug": "04-hooks-guardrails",
+  "repo": "hooks-guardrails-eval",
+  "status": "done",
+  "tr": {
+   "title": "Yapay Zeka Ajanlarına Kural Yazmak Neden Yetmiyor? Hooks & Guardrails",
+   "summary": "4 görev, 5 koşul, 288 koşu. Kuralı yazmak mı yetiyor, yoksa çalışma anında hook ile zorlamak mı gerekiyor?"
+  },
+  "en": {
+   "title": "Why Writing Rules for AI Agents Is Not Enough: Hooks & Guardrails",
+   "summary": "4 tasks, 5 conditions, 288 runs. Is writing the rule enough, or does it need a hook at run time?"
+  },
+  "series": "ai",
+  "branch": "master"
+ },
+ {
+  "no": "05",
+  "slug": "05-sdd-planning",
+  "repo": null,
+  "status": "soon",
+  "series": "ai",
+  "tr": {
+   "title": "SDD, artifact'ler, planlama ve TDD",
+   "summary": "Spec ve plan dosyaları ajanın işini gerçekten iyileştiriyor mu? Yazı yakında."
+  },
+  "en": {
+   "title": "SDD, artifacts, planning and TDD",
+   "summary": "Do spec and plan files really improve an agent's work? Write-up coming soon."
+  }
+ }
+]
