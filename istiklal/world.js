@@ -16,10 +16,14 @@ const PETALS = ['#e2394a', '#ff7a9a', '#ffffff', '#f6b93b', '#d6336c', '#ff9f43'
 const ACCENT = { projects: '#7bd3c7', blog: '#f7a072', cv: '#9ab8ff', contact: '#f6d988' };
 const TRIM = '#efe6d3', IRON = '#1f2124', STONE = '#9a9286';
 const GENERIC = ['Simitçi', 'Plak Evi', 'Pastane', 'Çiçekçi', 'Kahve Evi', 'Sahaf', 'Lokanta', 'Optik', 'Şekerci', 'Kırtasiye', 'Terzi', 'Fotoğrafçı', 'Saatçi', 'Muhallebici', 'Börekçi', 'Antika', 'Lokumcu', 'Kunduracı', 'Şapkacı', 'Kitapçı'];
+const GENERIC_EN = ['Simit Bakery', 'Record Shop', 'Patisserie', 'Florist', 'Coffee House', 'Old Books', 'Diner', 'Optician', 'Sweet Shop', 'Stationery', 'Tailor', 'Photo Studio', 'Watchmaker', 'Pudding Shop', 'Börek Bakery', 'Antiques', 'Turkish Delight', 'Cobbler', 'Hatter', 'Bookshop'];
+// canvas size that matches a sign plane, so letters keep their shape
+const fit = (pw, ph, h) => ({ w: Math.min(4096, Math.round(h * pw / ph)), h });
 const SIGN_BG = ['#1d2a24', '#3a1d1d', '#1e2638', '#2c2418', '#16302f', '#3b2c14', '#25233a'];
 
 export function buildWorld(scene, opt) {
   const { quality, shops: shopDefs } = opt;
+  const NAMES = opt.lang === 'en' ? GENERIC_EN : GENERIC;
   const r = rnd(20241216);
   const aniso = quality.aniso;
   const glowTex = glow();
@@ -108,7 +112,7 @@ export function buildWorld(scene, opt) {
     B(walls, s, 0.14, 0.12, gw, 0.3, 3.3, a, frame);
     B(walls, s, 0.4, 0.3, gw + 0.3, 0.2, 0.45, a, STONE);                             // stall riser
     if (generic && name) {
-      const sign = new THREE.Mesh(new THREE.PlaneGeometry(W - 1.2, 0.52), new THREE.MeshStandardMaterial({ map: signTexture(name, { bg: SIGN_BG[(r() * SIGN_BG.length) | 0] }), roughness: 0.6, emissive: 0xffffff, emissiveIntensity: 0 }));
+      const sign = new THREE.Mesh(new THREE.PlaneGeometry(W - 1.2, 0.52), new THREE.MeshStandardMaterial({ map: signTexture(name, { ...fit(W - 1.2, 0.52, 160), scale: 0.62, bg: SIGN_BG[(r() * SIGN_BG.length) | 0] }), roughness: 0.6, emissive: 0xffffff, emissiveIntensity: 0 }));
       sign.position.set(P(s, 0.36), 3.95, a); sign.rotation.y = s < 0 ? Math.PI / 2 : -Math.PI / 2;
       sign.material.emissiveMap = sign.material.map;
       scene.add(sign); signs.push(sign.material);
@@ -220,7 +224,7 @@ export function buildWorld(scene, opt) {
         building(s, lot.a, lot.w, lot.def.wall || col, { frame: lot.def.frame });
         out.shops.push(portfolioShop(s, lot.a, lot.w, lot.def));
       } else {
-        building(s, lot.a, lot.w, col, { frame: new THREE.Color().setHSL(r(), 0.35, 0.18 + r() * 0.12), generic: true, name: GENERIC[(r() * GENERIC.length) | 0] });
+        building(s, lot.a, lot.w, col, { frame: new THREE.Color().setHSL(r(), 0.35, 0.18 + r() * 0.12), generic: true, name: NAMES[(r() * NAMES.length) | 0] });
       }
     }
   }
@@ -274,7 +278,7 @@ export function buildWorld(scene, opt) {
     const light = new THREE.PointLight(0xffd7a0, 0, 9, 1.6); light.position.set(P(s, -1.8), 3.0, a); grp.add(light);
 
     // main sign (lit) and a hanging blade sign that glows when you're close
-    const signMat = new THREE.MeshStandardMaterial({ map: signTexture(d.label, { w: 2048, h: 384, bg: d.signBg, fg: '#f6d988', sub: d.sub }), roughness: 0.5, emissive: 0xffffff, emissiveIntensity: 0.15 });
+    const signMat = new THREE.MeshStandardMaterial({ map: signTexture(d.label, { ...fit(W - 1.0, 0.62, 256), scale: 0.5, bg: d.signBg, fg: '#f6d988', sub: d.sub }), roughness: 0.5, emissive: 0xffffff, emissiveIntensity: 0.15 });
     signMat.emissiveMap = signMat.map;
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(W - 1.0, 0.62), signMat);
     sign.position.set(P(s, 0.38), 3.95, a); sign.rotation.y = s < 0 ? Math.PI / 2 : -Math.PI / 2; grp.add(sign);

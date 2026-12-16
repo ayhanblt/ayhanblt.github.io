@@ -16,7 +16,7 @@ function ball(r, mat, x, y, z, parent, sx = 1, sy = 1, sz = 1) {
 }
 
 let heartTex = null;
-function heart() {
+export function heart() {
   if (!heartTex) {
     const c = document.createElement('canvas'); c.width = c.height = 64;
     const g = c.getContext('2d'); g.fillStyle = '#ff7a9a';
@@ -81,7 +81,13 @@ export function makeCat(long, opts = {}) {
   const home = opts.home || { x: 8, z: 30 }, range = opts.range || 22, xMin = opts.xMin ?? 6.8, xMax = opts.xMax ?? 9.0;
   let state = 'sit', timer = 2 + Math.random() * 3, tx = home.x, tz = home.z, speed = 0;
   let t = Math.random() * 10, ph = 0, blink = 2, sitK = 1, tailUp = 0, purr = 0, heartT = 0;
-  const pick = () => { tz = home.z + (Math.random() * 2 - 1) * range; tx = xMin + Math.random() * (xMax - xMin); };
+  // wander: mostly short hops in any direction, now and then a longer stroll,
+  // always pulled back inside the home stretch so they stay findable
+  const pick = () => {
+    const far = Math.random() < 0.3, a = Math.random() * Math.PI * 2, len = far ? 6 + Math.random() * 12 : 1 + Math.random() * 4;
+    tz = root.position.z + Math.cos(a) * len; tx = root.position.x + Math.sin(a) * len * 0.5;
+    tz = Math.max(home.z - range, Math.min(home.z + range, tz)); tx = Math.max(xMin, Math.min(xMax, tx));
+  };
 
   root.userData.update = (dt, player, colliders) => {
     t += dt;
@@ -98,7 +104,7 @@ export function makeCat(long, opts = {}) {
       if (dg > 0.15) goal = dg > 1 ? 0.9 : 0.35;
     } else if (state === 'walk') {
       goal = 0.55;
-      if (Math.hypot(tx - root.position.x, tz - root.position.z) < 0.3) { state = 'sit'; timer = 3 + Math.random() * 6; }
+      if (Math.hypot(tx - root.position.x, tz - root.position.z) < 0.3) { if (Math.random() < 0.45) { state = 'sit'; timer = 2 + Math.random() * 5; } else pick(); }
     } else if ((timer -= dt) < 0) { state = 'walk'; pick(); }
     speed += (goal - speed) * Math.min(1, dt * 4);
     if (speed > 0.05) {
@@ -153,6 +159,7 @@ export function makeCat(long, opts = {}) {
     const hk = (heartT % 1.4) / 1.4;
     love.position.set(Math.sin(heartT * 2) * 0.06, 0.55 + hk * 0.45, 0.1);
     love.material.opacity = purr * Math.sin(hk * Math.PI);
+    root.userData.love = purr;
   };
   return root;
 }

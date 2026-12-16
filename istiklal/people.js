@@ -1,6 +1,7 @@
 // Stylized people: the player and the passers-by share one rig. Every part
 // shares geometry and a small material cache, so a crowd stays cheap.
 import * as THREE from 'three';
+import { heart } from './cats.js';
 
 const G = {
   torso: new THREE.CapsuleGeometry(0.2, 0.2, 6, 14),
@@ -9,6 +10,9 @@ const G = {
   hair: new THREE.SphereGeometry(0.296, 40, 20, 0, Math.PI * 2, 0, Math.PI * 0.56),
   fringe: new THREE.SphereGeometry(0.3, 32, 8, Math.PI * 0.2, Math.PI * 0.6, Math.PI * 0.2, Math.PI * 0.15),
   bun: new THREE.SphereGeometry(0.12, 18, 14),
+  curl: new THREE.SphereGeometry(0.075, 12, 9),
+  beard: new THREE.SphereGeometry(0.26, 32, 12, Math.PI * 0.1, Math.PI * 0.8, Math.PI * 0.6, Math.PI * 0.27),
+  lens: new THREE.SphereGeometry(0.06, 14, 8),
   arm: new THREE.CapsuleGeometry(0.06, 0.26, 4, 10),
   hand: new THREE.SphereGeometry(0.07, 10, 8),
   leg: new THREE.CapsuleGeometry(0.08, 0.32, 4, 10),
@@ -54,6 +58,25 @@ export function makePerson(look) {
   { const f = part(G.fringe, look.hair, 0, 0.0, 0.004, head); f.rotation.x = -0.05; f.scale.set(1, 0.94, 0.97); f.castShadow = false; }
   if (look.longHair) { const h2 = part(G.torso, look.hair, 0, -0.16, -0.12, head); h2.scale.set(1.15, 0.6, 0.6); }
   if (look.bun) part(G.bun, look.hair, 0, 0.27, -0.12, head);
+  // short curly hair: a crown of little curls over the cap
+  if (look.curly) for (let i = 0; i < 16; i++) {
+    const a = i * 2.4, rr = 0.1 + (i % 4) * 0.045, y = 0.25 - rr * 0.55;
+    const c = part(G.curl, look.hair, Math.sin(a) * rr, y, Math.cos(a) * rr - 0.03, head); c.castShadow = false;
+  }
+  // a full beard along the jaw, and a moustache
+  if (look.beard) {
+    const b = part(G.beard, look.beard, 0, 0.0, 0.0, head); b.scale.set(1.08, 1.0, 1.05); b.castShadow = false;
+    const mo = part(G.curl, look.beard, 0, -0.04, 0.245, head); mo.scale.set(1.25, 0.32, 0.4); mo.castShadow = false;
+  }
+  // sunglasses pushed up on the head
+  if (look.shades) for (const e of [-1, 1]) {
+    const l = part(G.lens, '#1c1a1e', e * 0.075, 0.22, 0.13, head, 0.2); l.scale.set(1, 0.7, 0.35); l.rotation.x = -0.9; l.castShadow = false;
+  }
+  // a long bead necklace
+  if (look.beads) for (let i = 0; i < 9; i++) {
+    const a = -1.0 + i * 0.25;
+    const bd = part(G.shine, look.beads, Math.sin(a) * 0.17, 1.12 - Math.cos(a) * 0.12, 0.15 + Math.cos(a) * 0.02, body); bd.scale.setScalar(1.6);
+  }
   // big shiny eyes, rosy cheeks and a small smile
   for (const e of [-1, 1]) {
     const ey = part(G.eye, '#1d1a22', e * 0.095, 0.005, 0.235, head, 0.3); ey.scale.set(0.85, 1.15, 0.55); ey.castShadow = false;
@@ -104,6 +127,10 @@ export function makePerson(look) {
     torso.scale.y = 1 + Math.sin(idleT * 2.1) * 0.012 * idle;
     head.rotation.y = Math.sin(idleT * 0.6) * 0.35 * idle;
     armL.rotation.x += Math.sin(idleT * 2.1) * 0.03 * idle;
+    // a friendly wave, raised from outside (0..1)
+    const wv = root.userData.wave || 0;
+    // the arm goes up and out to the side, a little forward, so the hand stays clear of the head
+    if (wv > 0.01) { armR.rotation.z = THREE.MathUtils.lerp(armR.rotation.z, 2.35 + Math.sin(idleT * 9) * 0.3, wv); armR.rotation.x = THREE.MathUtils.lerp(armR.rotation.x, -0.35, wv); }
   };
   return root;
 }
@@ -121,8 +148,8 @@ export function randomLook(r) {
   };
 }
 
-// The player: navy jacket, peach scarf and a camera bag, after the story's hero.
-export const PLAYER_LOOK = { skin: '#e2b48f', hair: '#2a1d14', top: '#2d3a5c', bottom: '#30384a', shoes: '#efe9de', scarf: '#f7a072', bag: '#7a5232', h: 1.0 };
+// The player: short dark curls and a blue shirt.
+export const PLAYER_LOOK = { skin: '#e2b48f', hair: '#1f1612', curly: true, top: '#33479a', bottom: '#30384a', shoes: '#efe9de', h: 1.0 };
 
 export class Crowd {
   constructor(scene, count, colliders, seed = 9) {
@@ -142,9 +169,42 @@ export class Crowd {
     }
     this.colliders = colliders;
   }
+  // Someone special who walks the street like anyone else, with no name over
+  // her head. Pass close by and she turns to you, waves and hearts float up;
+  // walk on and she carries on her own way. She strolls a stretch of the
+  // avenue back and forth so you meet her.
+  addSpecial(scene, look, { x, z, zMin, zMax, dir = 1 }) {
+    const p = makePerson(look);
+    const love = heart(); love.scale.setScalar(0.28); p.add(love);
+    const st = { obj: p, x, z, dir, speed: 0.95, cur: 0, pause: 0, laneX: x, special: { zMin, zMax, love, k: 0, meet: false, t: 0 } };
+    p.position.set(x, 0, z); scene.add(p); this.people.push(st);
+    return st;
+  }
   update(dt, player, tram, cam) {
     for (const st of this.people) {
       const p = st.obj;
+      const sp = st.special;
+      if (sp) {
+        const dx = player.x - st.x, dz = player.z - st.z, d = Math.hypot(dx, dz);
+        if (d < 2.6) sp.meet = true; else if (d > 4) sp.meet = false;
+        sp.k += ((sp.meet ? 1 : 0) - sp.k) * Math.min(1, dt * (sp.meet ? 4 : 2));
+        sp.t += dt;
+        const hk = (sp.t % 1.3) / 1.3;
+        sp.love.position.set(Math.sin(sp.t * 2) * 0.15, 2.05 + hk * 0.6, 0);
+        sp.love.material.opacity = sp.k * Math.sin(hk * Math.PI);
+        p.userData.wave = Math.max(0, sp.k * 1.4 - 0.4);
+        if (st.z < sp.zMin) st.dir = 1; else if (st.z > sp.zMax) st.dir = -1;
+        if (sp.k > 0.05) {
+          st.cur *= Math.pow(0.01, dt * sp.k);
+          st.z += st.dir * st.cur * dt;
+          const want = Math.atan2(dx, dz);
+          let a = want - p.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a));
+          p.rotation.y += a * Math.min(1, dt * 5 * sp.k);
+          p.position.set(st.x, 0, st.z);
+          p.userData.animate(dt, st.cur);
+          continue;
+        }
+      }
       // skip animating people far behind the camera's view
       const far = Math.abs(st.z - cam.z) > 70;
       if (st.shop) {
@@ -153,9 +213,9 @@ export class Crowd {
         continue;
       }
       if (st.pause > 0) { st.pause -= dt; st.cur = Math.max(0, st.cur - dt * 2); }
-      else { st.cur += (st.speed - st.cur) * Math.min(1, dt * 2); if (this.r() < dt * 0.02) st.pause = 1 + this.r() * 3; }
+      else { st.cur += (st.speed - st.cur) * Math.min(1, dt * 2); if (!sp && this.r() < dt * 0.02) st.pause = 1 + this.r() * 3; }
       st.z += st.dir * st.cur * dt;
-      if (st.z < -100) { st.z = 100; } else if (st.z > 100) { st.z = -100; }
+      if (!sp) { if (st.z < -100) st.z = 100; else if (st.z > 100) st.z = -100; }
       // make room for the player and the tram, smoothly: a sticky side and a
       // weight that fades in, so nobody flips left and right near the player
       const dz = st.z - player.z, dx = st.x - player.x;

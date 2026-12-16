@@ -9,7 +9,7 @@ import { Sky } from './sky.js';
 import { Tram } from './tram.js';
 import { Crowd, makePerson, PLAYER_LOOK } from './people.js';
 import { Sound } from './audio.js';
-import { makeCat } from './cats.js';
+import { makeCat, heart } from './cats.js';
 import { Panels } from './ui.js';
 
 const D = JSON.parse(document.getElementById('data').textContent);
@@ -60,15 +60,18 @@ const SHOPS = [
   { id: 'contact', side: 1, z: -4, width: 10.5, frame: '#7a4f12', signBg: '#4a3210', inside: '#f3dfb0', wall: '#e2c58a', label: S.shop_contact, sub: D.lang === 'tr' ? 'E-posta · LinkedIn · GitHub' : 'Email · LinkedIn · GitHub' },
 ];
 performance.mark('w0');
-const world = buildWorld(scene, { quality: Q, shops: SHOPS });
+const world = buildWorld(scene, { quality: Q, shops: SHOPS, lang: D.lang });
 performance.measure('world','w0');performance.mark('s0');
 const sky = new Sky(scene, Q);
 const tram = new Tram(scene, Q);
 const crowd = new Crowd(scene, Q.npc, world.colliders);
+// someone special strolls between the bookstore and the square, no name over her head
+const melike = crowd.addSpecial(scene, { skin: '#ecc5a4', hair: '#5b3d26', longHair: true, shades: true, beads: '#e6cfa6', top: '#b9a18d', skirt: '#a98f7b', bottom: '#2a2a2e', shoes: '#e8dcc8', bag: '#8a5530', h: 0.95 },
+  { x: 2.9, z: 52, zMin: 14, zMax: 66, dir: 1 });
 performance.measure('sky+tram+crowd','s0');
 // Misa and Hera roam the pavement around the bookstore
-const cats = [['Misa', true, 8.2, 31, 7.0, 9.0], ['Hera', false, 8.4, 28, 6.9, 9.0]].map(([name, long, x, z, xMin, xMax]) => {
-  const obj = makeCat(long, { home: { x, z }, range: 24, xMin, xMax, side: long ? 1 : -1 }); obj.position.set(x, 0, z); obj.rotation.y = -1.6; scene.add(obj);
+const cats = [['Misa', true, 8.2, 31, 3.0, 9.0], ['Hera', false, 8.4, 28, 3.0, 9.0]].map(([name, long, x, z, xMin, xMax]) => {
+  const obj = makeCat(long, { home: { x, z }, range: 34, xMin, xMax, side: long ? 1 : -1 }); obj.position.set(x, 0, z); obj.rotation.y = -1.6; scene.add(obj);
   return { name, obj, pos: new THREE.Vector3(x, 0.95, z) };
 });
 
@@ -106,6 +109,8 @@ tram.onBell = lvl => sound.bell(lvl);
 
 const player = makePerson(PLAYER_LOOK);
 scene.add(player);
+// hearts over you too, while Melike or the cats are with you
+const myLove = heart(); myLove.scale.setScalar(0.28); player.add(myLove); let myLoveT = 0;
 const P = { x: 3.2, z: 70, vx: 0, vz: 0, head: Math.PI, speed: 0 };
 player.position.set(P.x, 0, P.z); player.rotation.y = P.head;
 // a soft blob shadow helps on phones without real shadows
@@ -325,6 +330,12 @@ function step(dt) {
   tram.update(dt, st.night, P);
   crowd.update(dt, P, tram, camPos);
   for (const c of cats) { c.obj.userData.update(dt, P, world.colliders); c.pos.set(c.obj.position.x, 0.8, c.obj.position.z); }
+  {
+    const k = Math.max(melike.special.k, ...cats.map(c => c.obj.userData.love || 0));
+    myLoveT += dt; const hk = ((myLoveT + 0.6) % 1.3) / 1.3;
+    myLove.position.set(-Math.sin(myLoveT * 2) * 0.15, 2.1 + hk * 0.6, 0);
+    myLove.material.opacity = Math.min(1, k) * Math.sin(hk * Math.PI);
+  }
   sound.update(dt, Math.abs(tram.z - P.z), st.night);
   renderer.toneMappingExposure = 1.05 + st.night * 0.1;
   if (bloom) { bloom.strength = 0.15 + st.night * 0.5; bloom.threshold = 0.86 - st.night * 0.18; }
@@ -399,7 +410,7 @@ const reveal = () => {
 };
 renderer.compile(scene, camera);
 requestAnimationFrame(reveal);
-window.__istiklal = { scene, camera, P, world, tram, sky, panels, enter, tier, cats, get cam() { return { yaw: wrapA(camYaw), head: P.head }; } };
+window.__istiklal = { scene, camera, P, world, tram, sky, panels, enter, tier, cats, crowd, get cam() { return { yaw: wrapA(camYaw), head: P.head }; } };
 
 const h = location.hash.slice(1);
 let seen = false; try { seen = localStorage.getItem('istiklal-guide') === '1'; } catch (e) { }
