@@ -43,6 +43,7 @@ body.gl .fb .nogl{display:none}
 #load{position:fixed;inset:0;z-index:40;display:none;place-items:center;align-content:center;gap:14px;background:var(--navy) center/cover no-repeat;font-family:var(--serif);font-size:18px;color:var(--cream);transition:opacity .6s}
 #load:before{content:'';position:absolute;inset:0;background:linear-gradient(#1b2238aa,#1b2238dd)}
 #load>*{position:relative}
+#load b i{color:#f7a072;font-style:normal}
 #load b{font-size:clamp(34px,8vw,60px);letter-spacing:.02em;font-weight:700;text-shadow:0 4px 24px #000a}
 #load em{font-style:normal;opacity:.85;font-family:var(--sans);font-size:14px}
 body.booting.gl #load{display:grid}

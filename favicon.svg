@@ -1,9 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#121a30"/>
-  <g transform="rotate(-8 32 32)">
-    <rect x="14" y="11" width="36" height="42" rx="3" fill="#fbf0da" stroke="#11152a" stroke-width="3"/>
-    <rect x="19" y="16" width="26" height="24" fill="#7bd3c7"/>
-    <circle cx="32" cy="30" r="7" fill="#f7a072"/>
-    <path d="M19 40l8-7 6 5 5-4 7 6z" fill="#355d68"/>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b2445"/>
+      <stop offset="1" stop-color="#0f1428"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.18" r="0.7">
+      <stop offset="0" stop-color="#f6c66e" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#f6c66e" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <rect width="64" height="64" rx="14" fill="url(#glow)"/>
+  <path d="M6 10 Q32 22 58 10" fill="none" stroke="#3a3f55" stroke-width="1.2"/>
+  <g fill="#ffd98a">
+    <circle cx="12" cy="12.9" r="2.1"/><circle cx="22" cy="15.6" r="2.1"/><circle cx="32" cy="16.5" r="2.1"/><circle cx="42" cy="15.6" r="2.1"/><circle cx="52" cy="12.9" r="2.1"/>
   </g>
+  <text x="29" y="53" text-anchor="middle" font-family="'Avenir Next','Segoe UI',Helvetica,Arial,sans-serif" font-weight="800" font-size="40" fill="#f8efdc">a</text>
+  <circle cx="47" cy="49" r="4.6" fill="#f7a072"/>
 </svg>
