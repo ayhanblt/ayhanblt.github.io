@@ -65,7 +65,7 @@ export class Panels {
     let h = '';
     for (const p of hero) {
       const art = p.shots && p.shots.length
-        ? p.shots.slice(0, 3).map(u => `<img src="${esc(u)}" alt="${esc(p.name)}" loading="lazy">`).join('')
+        ? `<img class="main" src="${esc(p.shots[0])}" alt="${esc(p.name)}">` + (p.shots.length > 1 ? `<div class="strip">${p.shots.slice(1, 4).map(u => `<img src="${esc(u)}" alt="" loading="lazy">`).join('')}</div>` : '')
         : `<div class="mock-d"><i style="left:8px;top:8px;width:60px;bottom:8px;opacity:.5"></i><i style="left:76px;top:8px;right:8px;height:44px"></i><i style="left:76px;top:58px;right:60px;bottom:8px;opacity:.7"></i><i style="right:8px;top:58px;width:46px;bottom:8px;opacity:.45"></i></div><div class="mock-p"><i style="left:6px;right:6px;top:14px;height:60px"></i><i style="left:6px;width:26px;top:80px;height:26px;opacity:.7"></i><i style="right:6px;width:26px;top:80px;height:26px;opacity:.5"></i><i style="left:6px;right:6px;top:112px;height:14px;opacity:.4"></i></div><span class="note">${esc(s.shots_soon)}</span>`;
       h += `<article class="hero" style="--c:${esc(p.color)}"><div class="art">${art}</div><div class="in"><div class="k">${esc(s.hero)} · ${esc(p.kind)}</div><h4>${esc(p.name)}</h4><p>${esc(p.text)}</p>${tags(p)}${links(p)}</div></article>`;
     }
