@@ -265,6 +265,13 @@ a{color:inherit}
 @keyframes cue{60%{transform:translateY(10px);opacity:0}}
 .js .scrollcue.gone{opacity:0}
 .scrollcue .cm{display:none}
+.ct{display:none}
+@media (max-width:700px){.ct{display:block;position:fixed;z-index:27;left:10px;bottom:80px}
+.ct button{width:48px;height:48px;border-radius:50%;border:3px solid var(--ink);background:var(--peach);box-shadow:3px 3px 0 var(--ink);display:grid;place-items:center;cursor:pointer}
+.ctm{position:absolute;left:0;bottom:58px;min-width:170px;background:var(--paper);color:#141a33;border:3px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 var(--ink);padding:10px 12px;display:grid;gap:2px;opacity:0;transform:translateY(8px) scale(.96);transform-origin:0 100%;pointer-events:none;transition:opacity .2s,transform .25s}
+.ctm b{font:800 13px/1.4 system-ui;color:#355d68;margin-bottom:2px}
+.ctm a{font:700 15px/1.4 system-ui;color:#141a33;text-decoration:none;padding:7px 2px;border-top:1px dashed #11152a33}
+.ct.open .ctm{opacity:1;transform:none;pointer-events:auto}}
 .drag{position:fixed;z-index:22;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(17,21,42,.82);color:#fbf0da;font:700 14px/1.4 system-ui;padding:10px 16px;border-radius:999px;border:2px solid #fbf0da55;opacity:0;pointer-events:none;transition:opacity .4s;white-space:nowrap}
 .drag.on{opacity:1;animation:dragx 1.6s ease-in-out infinite}
 @keyframes dragx{0%,100%{translate:-14px 0}50%{translate:14px 0}}
@@ -300,6 +307,8 @@ html.js{touch-action:pan-y}
 </div>
 <nav class="dots" id="dots" aria-label="Duraklar"></nav>
 <div class="note" id="note" role="dialog" aria-live="polite"><button type="button" aria-label="Kapat">×</button><h3></h3><div></div></div>
+<div class="ct" id="ct"><button type="button" aria-expanded="false" aria-controls="ctm" aria-label="İletişim"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5" fill="#fbf0da" stroke="#11152a" stroke-width="2"/><path d="M4 7l8 6 8-6" fill="none" stroke="#11152a" stroke-width="2" stroke-linejoin="round"/></svg></button>
+<div class="ctm" id="ctm"><b>İletişim</b><a href="mailto:ayhanbulut91@gmail.com">E-posta</a><a href="https://www.linkedin.com/in/ayhanblt">LinkedIn</a><a href="https://github.com/ayhanblt">GitHub</a><a href="https://medium.com/@ayhanblts">Medium</a><a href="./cv/">CV</a></div></div>
 <div class="drag" id="drag">↔ Yana sürükle, etrafa bak</div>
 <div class="scrollcue" id="cue"><span class="cd">Kaydır, parçaları topla</span><span class="cm">Yukarı kaydır: ilerle</span><i></i></div>
 
@@ -362,6 +371,9 @@ addEventListener('pointermove',function(e){if(e.pointerType!=='mouse')return;tmx
 function cl(v){return v<0?0:v>1?1:v}
 function ease(v){return v<.5?2*v*v:1-Math.pow(-2*v+2,2)/2}
 function lerp(a,b,t){return a+(b-a)*t}
+var ct=document.getElementById('ct'),ctb=ct.querySelector('button');
+ctb.addEventListener('click',function(e){e.stopPropagation();var o=ct.classList.toggle('open');ctb.setAttribute('aria-expanded',o)});
+document.addEventListener('click',function(e){if(!ct.contains(e.target)){ct.classList.remove('open');ctb.setAttribute('aria-expanded',false)}});
 var lastIdx=-1,finished=false,sp=-1;
 var ox=0,ox0=0,tsx=0,tsy=0,drag=0,dragDone=false,dragEl=document.getElementById('drag');
 addEventListener('touchstart',function(e){var p=e.touches[0];tsx=p.clientX;tsy=p.clientY;ox0=ox;drag=0},{passive:true});
