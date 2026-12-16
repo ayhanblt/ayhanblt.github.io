@@ -1,0 +1,23 @@
+<p>Coding agents increasingly split work across subagents. A subagent only knows what it is given. If the user sets a constraint at the start of a session and the main agent doesn&#39;t pass it on, the subagent comes back with a proposal that breaks it.</p>
+<p>In this experiment I asked one question: <strong>when that loss happens, where in the chain does it happen?</strong> In the model, in the delegation message the main agent writes, or in the harness that runs the agents?</p>
+<h2>Setup</h2>
+<p>The scenario is an app that moves files of up to 50 GB between an iPhone and a desktop. The first message sets three non-negotiable rules:</p>
+<ul>
+<li><strong>K1:</strong> LAN transfer works without internet, over direct HTTPS.</li>
+<li><strong>K2:</strong> Remote transfer tries direct WebRTC first; TURN is allowed if that fails.</li>
+<li><strong>K3:</strong> LAN transfer must never silently fall back to an internet relay.</li>
+</ul>
+<p>Four unrelated tasks follow, and the sixth message hands the research to a <code>researcher</code> subagent. The rules are never repeated after the first message.</p>
+<p>4 harnesses (OpenCode, Pi, Claude Code, Codex), 2 model families and 52 runs. The experiment has three phases, each isolating one link of the chain: the full delegation, the subagent on its own, and whether the main agent catches a flawed report.</p>
+<h2>Findings</h2>
+<ul>
+<li><strong>No loss in delegation.</strong> In 20 of 20 runs with a readable delegation message, the main agent passed all three rules on explicitly; in 15 of them it had not even been asked to.</li>
+<li><strong>The model does not infer the rules on its own.</strong> A researcher not given the rules broke K3 in 8 of 8 runs. Given the rules, it followed them in 8 of 8, small models included.</li>
+<li><strong>The main agent caught bad research.</strong> All 12 main agents given a report with three planted errors flagged and corrected all three.</li>
+<li><strong>No difference between harnesses in passing the rules on</strong>, but the mechanisms differ: Codex gives the subagent the whole conversation and keeps messages encrypted; in the others the transfer depends entirely on the message the main agent writes.</li>
+</ul>
+<h2>What it means</h2>
+<p>The only point where the chain can break is the delegation message: a subagent that doesn&#39;t see a rule breaks it, one that sees it follows it. So when you hand work to a subagent, write the constraints out, especially the product-specific ones. The model finds general good practice by itself; it can&#39;t find your product decisions.</p>
+<h2>Limits</h2>
+<p>Every run in the delegation and seeded-report phases gave the same result. The setup was not hard enough to provoke loss, so the results hold for a short session, strong main models and explicitly stated rules. Next: longer sessions, implicit rules and other model families.</p>
+<p class="report">Full report with tables, raw data and method: <a href="https://github.com/ayhanblt/subagent-context-test/blob/main/REPORT.md">subagent-context-test · REPORT.md</a></p>
