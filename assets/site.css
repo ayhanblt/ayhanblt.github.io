@@ -94,3 +94,7 @@ a.chip:hover{border-color:var(--accent)}
 .article table{width:100%;border-collapse:collapse;margin:1.4em 0;font-size:.92em;display:block;overflow-x:auto}
 .article th,.article td{border:1px solid var(--line,rgba(127,127,127,.3));padding:.55em .7em;text-align:left;vertical-align:top}
 .article th{font-weight:600}
+
+/* yazı görselleri ve kod taşmasın */
+.article img,.article video,.article iframe{max-width:100%;height:auto}
+.article pre{max-width:100%;overflow-x:auto}

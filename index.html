@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ayhan Bulut · Kaçan fotoğraf</title>
 <meta name="description" content="Beş parçaya dağılan bir fotoğrafı topla: Ayhan Bulut'un projeleri, araştırmaları ve yazıları.">
+<link rel="icon" href="./favicon.ico" sizes="32x32">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <style>
 :root{--bg:#121a30;--ink:#11152a;--paper:#fbf0da;--paper2:#f3e2c2;--peach:#f7a072;--teal:#7bd3c7;--txt:#f4ead8}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#121a30}}
@@ -169,7 +172,7 @@ a{color:inherit}
 <ul class="items">
 <li class="iz" data-x="66" data-y="54" data-label="Parça">Beşinci ve son parça bir kitabın arasına sıkışmış.</li>
 <li data-x="58" data-y="40" data-label="Raflar">Dizinin yazıları:<span class="shelf"><a class="spine on" href="blog/01-subagents/">01 · Subagents</a><a class="spine on" href="blog/02-skills/">02 · Skills</a><a class="spine on" href="blog/03-rules-context-memory/">03 · Rules, Context &amp; Memory</a><a class="spine on" href="blog/04-hooks-guardrails/">04 · Hooks &amp; Guardrails</a><span class="spine wip">05 · SDD, Artifacts, Planning &amp; TDD<em>yakında</em></span><span class="spine off">06</span><span class="spine off">07</span><span class="spine off">08</span><span class="spine off">09</span></span>Hepsi <a href="blog/">blogda</a>.</li>
-<li data-x="68" data-y="77" data-label="Kapı">Yeni yazıları LinkedIn ve Medium'da da paylaşıyorum. <a href="#">LinkedIn</a> · <a href="#">Medium</a></li>
+<li data-x="68" data-y="77" data-label="Kapı">Yeni yazıları LinkedIn ve Medium'da da paylaşıyorum. <a href="https://www.linkedin.com/in/ayhanblt">LinkedIn</a> · <a href="https://medium.com/@ayhanblts">Medium</a></li>
 </ul>
 </div>
 <span class="next" data-hint="Fotoğrafın bir parçası burada. Parlayan polaroidi bul.">Sayfalar kuş olup uçuyor, sabah geliyor…</span>
@@ -184,9 +187,9 @@ a{color:inherit}
 <p>Kaçan fotoğraf buydu: mutlu aile tablomuz. Kloda'yı tam da bu fotoğraflar kimsenin sunucusunda kaybolmasın diye yazdım.</p><p class="fin" data-all="Beş parçanın hepsini buldun." data-some="Birkaç parça kaçtı ama fotoğraf yine de burada."></p>
 <div class="count"></div>
 <ul class="items">
-<li data-x="37" data-y="66" data-label="Ben">Birlikte çalışmak istersen özgeçmişim burada: <a href="cv/">CV</a>. Bir proje ya da iş için konuşalım: <a href="#">e-posta</a></li>
+<li data-x="37" data-y="66" data-label="Ben">Birlikte çalışmak istersen özgeçmişim burada: <a href="cv/">CV</a>. Bir proje ya da iş için konuşalım: <a href="mailto:ayhanbulut91@gmail.com">e-posta</a></li>
 <li data-x="57" data-y="72" data-label="Mutlu aile tablosu">Ürünü mutfağında, üzeri daha dumanlıyken ilk onlar görür. Misa bazen klavyeye basarak destek bile olur.</li>
-</ul><div class="btns"><a class="btn" href="https://github.com/ayhanblt">GitHub</a><a class="btn alt" href="cv/">CV</a><a class="btn ghost" href="#">LinkedIn</a><a class="btn ghost" href="#">E-posta</a></div>
+</ul><div class="btns"><a class="btn" href="https://github.com/ayhanblt">GitHub</a><a class="btn alt" href="cv/">CV</a><a class="btn ghost" href="https://www.linkedin.com/in/ayhanblt">LinkedIn</a><a class="btn ghost" href="mailto:ayhanbulut91@gmail.com">E-posta</a></div>
 </div>
 
 </section>
@@ -261,6 +264,10 @@ a{color:inherit}
 .js .scrollcue i::after{content:"";position:absolute;left:50%;top:6px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:#f7a072;animation:cue 1.6s ease-in-out infinite}
 @keyframes cue{60%{transform:translateY(10px);opacity:0}}
 .js .scrollcue.gone{opacity:0}
+.scrollcue .cm{display:none}
+.drag{position:fixed;z-index:22;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(17,21,42,.82);color:#fbf0da;font:700 14px/1.4 system-ui;padding:10px 16px;border-radius:999px;border:2px solid #fbf0da55;opacity:0;pointer-events:none;transition:opacity .4s;white-space:nowrap}
+.drag.on{opacity:1;animation:dragx 1.6s ease-in-out infinite}
+@keyframes dragx{0%,100%{translate:-14px 0}50%{translate:14px 0}}
 @media (max-width:700px){
 .js .story{height:calc(var(--n,7)*240vh)}
 .js .hud.done{bottom:14px;transform:rotate(-3deg) scale(1.1)}
@@ -274,7 +281,14 @@ a{color:inherit}
 .js .dots{display:none}
 .js .hs{width:42px;height:42px;margin:-21px 0 0 -21px}
 .js .next{font-size:15px}
-.js .scene#varis .btns{display:none}
+html,body{overflow-x:hidden}
+html.js{touch-action:pan-y}
+.scrollcue .cd{display:none}.scrollcue .cm{display:inline}
+.js .scrollcue i{width:26px;height:26px;border:0;border-radius:0}
+.js .scrollcue i::after{content:"";left:50%;top:14px;width:12px;height:12px;margin-left:-6px;border-radius:0;background:none;border-left:3px solid #f7a072;border-top:3px solid #f7a072;transform:rotate(45deg);animation:cueup 1.4s ease-in-out infinite}
+@keyframes cueup{0%{transform:translateY(6px) rotate(45deg);opacity:0}40%{opacity:1}100%{transform:translateY(-8px) rotate(45deg);opacity:0}}
+.js .scene#varis .btns{gap:6px;margin-top:8px}
+.js .scene#varis .btn{font-size:12.5px;padding:5px 11px;border-width:2px;box-shadow:2px 2px 0 var(--ink)}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -286,7 +300,8 @@ a{color:inherit}
 </div>
 <nav class="dots" id="dots" aria-label="Duraklar"></nav>
 <div class="note" id="note" role="dialog" aria-live="polite"><button type="button" aria-label="Kapat">×</button><h3></h3><div></div></div>
-<div class="scrollcue" id="cue">Kaydır, parçaları topla<i></i></div>
+<div class="drag" id="drag">↔ Yana sürükle, etrafa bak</div>
+<div class="scrollcue" id="cue"><span class="cd">Kaydır, parçaları topla</span><span class="cm">Yukarı kaydır: ilerle</span><i></i></div>
 
 <script>
 (function(){
@@ -348,6 +363,11 @@ function cl(v){return v<0?0:v>1?1:v}
 function ease(v){return v<.5?2*v*v:1-Math.pow(-2*v+2,2)/2}
 function lerp(a,b,t){return a+(b-a)*t}
 var lastIdx=-1,finished=false,sp=-1;
+var ox=0,ox0=0,tsx=0,tsy=0,drag=0,dragDone=false,dragEl=document.getElementById('drag');
+addEventListener('touchstart',function(e){var p=e.touches[0];tsx=p.clientX;tsy=p.clientY;ox0=ox;drag=0},{passive:true});
+addEventListener('touchmove',function(e){var p=e.touches[0],dx=p.clientX-tsx,dy=p.clientY-tsy;
+  if(!drag&&Math.abs(dx)>10)drag=Math.abs(dx)>Math.abs(dy)*1.2?1:-1;
+  if(drag===1){ox=ox0+dx;if(!dragDone&&Math.abs(dx)>30){dragDone=true;dragEl.classList.remove('on')}req()}},{passive:true});
 function cam(d,t,dive,vw,vh){
   var fit=d.fit,ctr=d.ctr,Fw;
   var mob=vw<=700,zt=0,zb=vh;
@@ -359,6 +379,7 @@ function cam(d,t,dive,vw,vh){
   var rx=Math.max(0,(Fw*s-vw)/2),ry=Math.max(0,(Fh*s-vh)/2);
   var pt=ease(cl(t/0.72));
   var tx=lerp(rx,-rx,pt)+mx*-(fit?40:70),ty=lerp(ry*.4,-ry*.4,pt)+my*-(fit?26:44);
+  if(mob&&!fit&&!ctr){var fx=-(d.px*Fw-Fw/2)*s;fx=fx>rx?rx:fx<-rx?-rx:fx;var px=fx+ox;px=px>rx?rx:px<-rx?-rx:px;ox=px-fx;tx=px;}
   if(ctr){tx=mx*-30;ty=(Fh*s>vh?(vh-Fh*s)/2:0)+my*-18;}
   if(mob&&(fit||ctr))ty=(zt+zb)/2-vh/2;
   var rot=mx*(fit?3:1.6);
@@ -383,7 +404,8 @@ function frame(){
   var tp=cl((scrollY-story.offsetTop)/H);if(sp<0||reduce)sp=tp;else{sp+=(tp-sp)*.14;if(Math.abs(tp-sp)<.00005)sp=tp;else req();}
   var prog=sp,P=prog*(N-0.4);
   var idx=Math.min(N-1,Math.floor(P)),t=P-idx;
-  if(idx!==lastIdx){closeNote();lastIdx=idx;}
+  if(idx!==lastIdx){closeNote();lastIdx=idx;ox=0;}
+  dragEl.classList.toggle('on',!dragDone&&vw<=700&&!data[idx].fit&&!data[idx].ctr&&t>0.08&&t<0.7);
   cue.classList.toggle('gone',P>0.08);
   var dive=idx<N-1?cl((t-0.7)/0.3):0;
   var w=idx<N-1?cl((t-0.8)/0.2):0;
