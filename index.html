@@ -277,6 +277,7 @@ a{color:inherit}
 @keyframes dragx{0%,100%{translate:-14px 0}50%{translate:14px 0}}
 @media (max-width:700px){
 .js .story{height:calc(var(--n,7)*240vh)}
+.js .stage{height:100vh;height:100dvh}
 .js .hud.done{bottom:14px;transform:rotate(-3deg) scale(1.1)}
 .js .pos-tl .sign,.js .pos-bl .sign,.js .pos-tc .sign{top:56px;bottom:auto;left:12px;right:12px;max-width:none;padding:10px 12px 9px}
 .js .sign::before{display:none}
@@ -288,7 +289,6 @@ a{color:inherit}
 .js .dots{display:none}
 .js .hs{width:42px;height:42px;margin:-21px 0 0 -21px}
 .js .next{font-size:15px}
-html,body{overflow-x:hidden}
 html.js{touch-action:pan-y}
 .scrollcue .cd{display:none}.scrollcue .cm{display:inline}
 .js .scrollcue i{width:26px;height:26px;border:0;border-radius:0}
@@ -365,7 +365,7 @@ function closeNote(){note.classList.remove('open')}
 note.querySelector('button').addEventListener('click',closeNote);
 note.addEventListener('click',function(e){e.stopPropagation()});
 stage.addEventListener('click',closeNote);
-function go(i){var H=story.offsetHeight-innerHeight;var prog=(i+0.12)/(N-0.4);scrollTo({top:story.offsetTop+prog*H,behavior:reduce?'auto':'smooth'})}
+function go(i){var H=story.offsetHeight-LVH();var prog=(i+0.12)/(N-0.4);scrollTo({top:story.offsetTop+prog*H,behavior:reduce?'auto':'smooth'})}
 var mx=0,my=0,tmx=0,tmy=0;
 addEventListener('pointermove',function(e){if(e.pointerType!=='mouse')return;tmx=e.clientX/innerWidth-.5;tmy=e.clientY/innerHeight-.5;req()});
 function cl(v){return v<0?0:v>1?1:v}
@@ -374,6 +374,8 @@ function lerp(a,b,t){return a+(b-a)*t}
 var ct=document.getElementById('ct'),ctb=ct.querySelector('button');
 ctb.addEventListener('click',function(e){e.stopPropagation();var o=ct.classList.toggle('open');ctb.setAttribute('aria-expanded',o)});
 document.addEventListener('click',function(e){if(!ct.contains(e.target)){ct.classList.remove('open');ctb.setAttribute('aria-expanded',false)}});
+var lvhEl=document.createElement('div');lvhEl.style.cssText='position:fixed;left:0;top:0;width:0;height:100vh;height:100lvh;visibility:hidden;pointer-events:none';document.body.appendChild(lvhEl);
+var lvh=0,lvhW=0;function LVH(){if(!lvh||innerWidth!==lvhW){lvhW=innerWidth;lvh=Math.max(lvhEl.offsetHeight,innerHeight);}return lvh}
 var lastIdx=-1,finished=false,sp=-1;
 var ox=0,ox0=0,tsx=0,tsy=0,drag=0,dragDone=false,dragEl=document.getElementById('drag');
 addEventListener('touchstart',function(e){var p=e.touches[0];tsx=p.clientX;tsy=p.clientY;ox0=ox;drag=0},{passive:true});
@@ -412,7 +414,7 @@ function finale(){
 function frame(){
   ticking=false;mx+=(tmx-mx)*.09;my+=(tmy-my)*.09;
   if(Math.abs(tmx-mx)>.002||Math.abs(tmy-my)>.002)req();
-  var vw=innerWidth,vh=innerHeight,H=story.offsetHeight-vh;
+  var vw=innerWidth,vh=stage.clientHeight||innerHeight,H=story.offsetHeight-LVH();
   var tp=cl((scrollY-story.offsetTop)/H);if(sp<0||reduce)sp=tp;else{sp+=(tp-sp)*.14;if(Math.abs(tp-sp)<.00005)sp=tp;else req();}
   var prog=sp,P=prog*(N-0.4);
   var idx=Math.min(N-1,Math.floor(P)),t=P-idx;
