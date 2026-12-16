@@ -28,6 +28,13 @@ body.gl .fb .nogl{display:none}
 .quick a{font-size:13.5px;font-weight:700;text-decoration:none;color:#dfe3ee;padding:6px 9px;border-radius:999px}
 .quick a:hover,.quick a:focus-visible{background:#ffffff1f;color:#fff}
 
+.top .burger{display:none;color:#f8efdc}
+.top.compact .burger{display:grid}
+.burger svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.top.compact .quick{display:none;position:fixed;top:calc(54px + env(safe-area-inset-top));left:12px;margin:0;flex-direction:column;gap:2px;min-width:190px;padding:8px;border-radius:16px;background:#141a2cf2;border:1px solid #ffffff22;box-shadow:0 12px 40px #0008}
+.top.compact.menu-open .quick{display:flex;animation:menuin .16s ease-out}
+.top.compact .quick a{font-size:16px;padding:11px 14px;border-radius:10px}
+@keyframes menuin{from{opacity:0;transform:translateY(-6px)}}
 .tools{margin-left:auto;display:flex;align-items:center;gap:6px}
 .clock{font-variant-numeric:tabular-nums;font-size:12.5px;font-weight:700;color:#dfe3ee;padding:4px 8px;border-radius:999px;background:#0000002e}
 .ico{width:34px;height:34px;border-radius:50%;border:0;background:#0000003a;display:grid;place-items:center}
@@ -176,8 +183,6 @@ body.touch .guide dd.k{display:none}body.touch .guide dd.m{display:block}
 .fb .nogl{margin-top:10px;padding:10px 14px;border-radius:10px;background:#ffffff14}
 
 @media (max-width:640px){
- .quick{position:fixed;top:calc(52px + env(safe-area-inset-top));left:0;right:0;margin:0;justify-content:center;gap:5px;flex-wrap:wrap;padding:0 10px}
- .quick a{background:#141a2cb3;border:1px solid #ffffff26;padding:4px 11px;font-size:13px}
 
  .lang:not(.solid){display:none}
  .clock{display:none}

@@ -26,8 +26,9 @@
 <script>(function(){try{var c=document.createElement("canvas");if(!/[?&]lite/.test(location.search)&&(c.getContext("webgl2")||c.getContext("webgl")))document.body.classList.add("gl");}catch(e){}setTimeout(function(){if(!document.body.classList.contains("ready"))document.body.classList.remove("gl","booting");},15000);})();</script>
 <a class="skip" href="#fallback">Projects · Blog · CV · Contact</a>
 <header class="top">
+<button type="button" class="ico burger" id="burger" aria-expanded="false" aria-controls="quick" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <a class="logo" href="./">ayhan<span>.</span></a>
-<nav class="quick" aria-label="Projects, Blog, CV, Contact">
+<nav class="quick" id="quick" aria-label="Projects, Blog, CV, Contact">
 <a href="#fb-projects" data-shop="projects">Projects</a>
 <a href="../en/blog/" data-shop="blog">Blog</a>
 <a href="../en/cv/" data-shop="cv">CV</a>
@@ -40,6 +41,17 @@
 <a class="lang solid" href="../" hreflang="tr">TR</a>
 </div>
 </header>
+<script>
+/* top menu: when the links don't fit on the top row, they move into a menu behind the button left of the logo */
+(()=>{const h=document.querySelector('.top'),q=document.getElementById('quick'),b=document.getElementById('burger'),t=h.querySelector('.tools');
+const set=o=>{h.classList.toggle('menu-open',o);b.setAttribute('aria-expanded',o)};
+const fit=()=>{h.classList.remove('compact');set(false);const r=q.getBoundingClientRect(),tr=t.getBoundingClientRect();if(r.right>tr.left-6||tr.right>innerWidth+1||h.scrollWidth>h.clientWidth+1||r.top>tr.bottom)h.classList.add('compact')};
+b.addEventListener('click',e=>{e.stopPropagation();set(!h.classList.contains('menu-open'))});
+q.addEventListener('click',()=>set(false));
+document.addEventListener('click',e=>{if(!h.contains(e.target))set(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')set(false)});
+addEventListener('resize',fit);if(document.fonts)document.fonts.ready.then(fit);fit();})();
+</script>
 <div id="stage" aria-hidden="true"></div>
 <div id="load" role="status" style="background-image:url(../istiklal/load.jpg)"><b>ayhan<i>.</i></b><span></span><em>Setting up the avenue…</em></div>
 <div id="prompt" class="prompt" hidden><kbd>E</kbd><span></span></div>

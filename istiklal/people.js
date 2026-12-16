@@ -98,6 +98,8 @@ export function makePerson(look) {
   const armL = limb(-0.25, 1.02, G.arm, look.top, 0.36, look.skin);
   const armR = limb(0.25, 1.02, G.arm, look.top, 0.36, look.skin);
   armL.rotation.z = 0.22; armR.rotation.z = -0.22;
+  // a rounded shoulder, shown while waving so the lifted arm meets the body
+  const shoulderR = part(G.hand, look.top, 0, 0, 0, armR); shoulderR.scale.setScalar(1.25); shoulderR.visible = false;
   const legL = limb(-0.1, 0.58, G.leg, look.bottom, 0.46);
   const legR = limb(0.1, 0.58, G.leg, look.bottom, 0.46);
   for (const l of [legL, legR]) { const sh = part(G.shoe, look.shoes || '#2a2a2a', 0, -0.52, 0.04, l); sh.scale.set(1, 0.7, 1.35); }
@@ -130,7 +132,10 @@ export function makePerson(look) {
     // a friendly wave, raised from outside (0..1)
     const wv = root.userData.wave || 0;
     // the arm goes up and out to the side, a little forward, so the hand stays clear of the head
-    if (wv > 0.01) { armR.rotation.z = THREE.MathUtils.lerp(armR.rotation.z, 2.35 + Math.sin(idleT * 9) * 0.3, wv); armR.rotation.x = THREE.MathUtils.lerp(armR.rotation.x, -0.35, wv); }
+    // and the shoulder moves in onto the body so the raised arm stays joined to it
+    armR.position.set(0.25 - 0.06 * wv, 1.02 + 0.05 * wv, 0);
+    shoulderR.visible = wv > 0.01;
+    if (wv > 0.01) { armR.rotation.z = THREE.MathUtils.lerp(armR.rotation.z, 2.55 + Math.sin(idleT * 9) * 0.25, wv); armR.rotation.x = THREE.MathUtils.lerp(armR.rotation.x, -0.2, wv); }
   };
   return root;
 }
