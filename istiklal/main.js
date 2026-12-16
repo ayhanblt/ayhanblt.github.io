@@ -9,6 +9,7 @@ import { Sky } from './sky.js';
 import { Tram } from './tram.js';
 import { Crowd, makePerson, PLAYER_LOOK } from './people.js';
 import { Sound } from './audio.js';
+import { makeCat } from './cats.js';
 import { Panels } from './ui.js';
 
 const D = JSON.parse(document.getElementById('data').textContent);
@@ -58,10 +59,48 @@ const SHOPS = [
   { id: 'cv', side: -1, z: 14, width: 10.5, frame: '#1f2f55', signBg: '#18243f', inside: '#eadfc8', wall: '#b9c4c4', label: S.shop_cv, sub: 'CV' },
   { id: 'contact', side: 1, z: -4, width: 10.5, frame: '#7a4f12', signBg: '#4a3210', inside: '#f3dfb0', wall: '#e2c58a', label: S.shop_contact, sub: D.lang === 'tr' ? 'E-posta · LinkedIn · GitHub' : 'Email · LinkedIn · GitHub' },
 ];
+performance.mark('w0');
 const world = buildWorld(scene, { quality: Q, shops: SHOPS });
+performance.measure('world','w0');performance.mark('s0');
 const sky = new Sky(scene, Q);
 const tram = new Tram(scene, Q);
 const crowd = new Crowd(scene, Q.npc, world.colliders);
+performance.measure('sky+tram+crowd','s0');
+// Misa and Hera roam the pavement around the bookstore
+const cats = [['Misa', true, 8.2, 31, 7.0, 9.0], ['Hera', false, 8.4, 28, 6.9, 9.0]].map(([name, long, x, z, xMin, xMax]) => {
+  const obj = makeCat(long, { home: { x, z }, range: 24, xMin, xMax, side: long ? 1 : -1 }); obj.position.set(x, 0, z); obj.rotation.y = -1.6; scene.add(obj);
+  return { name, obj, pos: new THREE.Vector3(x, 0.95, z) };
+});
+
+// floating name tags over the portfolio shops (and the cats, up close); a tap walks you in
+const ICON = { projects: '🛠️', blog: '📚', cv: '💼', contact: '✉️' };
+const tagBox = document.createElement('div'); tagBox.id = 'tags'; tagBox.setAttribute('aria-hidden', 'true'); document.body.appendChild(tagBox);
+const tags = world.shops.map(sh => {
+  const def = SHOPS.find(x => x.id === sh.id);
+  const el = document.createElement('button'); el.type = 'button'; el.tabIndex = -1; el.className = 'tag';
+  el.style.setProperty('--c', '#' + sh.gemMat.color.getHexString());
+  el.innerHTML = `<i>${ICON[sh.id] || '★'}</i>${def.label}`;
+  el.addEventListener('click', () => enter(sh.id, true));
+  tagBox.appendChild(el); return { el, at: sh.label, sh };
+});
+for (const c of cats) { const el = document.createElement('span'); el.className = 'tag cat'; el.textContent = c.name; tagBox.appendChild(el); tags.push({ el, at: c.pos, cat: true }); }
+const projV = new THREE.Vector3();
+function placeTags() {
+  const hide = panels.isOpen || body.classList.contains('guide-open');
+  for (const t of tags) {
+    const d = Math.hypot(t.at.x - P.x, t.at.z - P.z);
+    projV.copy(t.at).project(camera);
+    const vis = !hide && projV.z < 1 && Math.abs(projV.x) < 1.1 && Math.abs(projV.y) < 1.1 && (t.cat ? d < 4 : d < 70);
+    if (!vis) { if (t.on) { t.el.style.opacity = 0; t.el.style.pointerEvents = 'none'; t.on = false; } continue; }
+    const x = (projV.x * 0.5 + 0.5) * innerWidth, y = (-projV.y * 0.5 + 0.5) * innerHeight;
+    const sc = t.cat ? 1 : THREE.MathUtils.clamp(1.15 - d / 70, 0.62, 1.05) * (t.sh && t.sh.focus > 0.5 ? 1.12 : 1);
+    t.el.style.transform = `translate(${x | 0}px,${y | 0}px) translate(-50%,-100%) scale(${sc.toFixed(3)})`;
+    t.el.style.opacity = t.cat ? 1 : THREE.MathUtils.clamp((70 - d) / 20, 0, 1);
+    t.el.style.pointerEvents = t.cat ? 'none' : 'auto';
+    t.on = true;
+  }
+}
+
 const sound = new Sound();
 tram.onBell = lvl => sound.bell(lvl);
 
@@ -76,7 +115,10 @@ blob.rotation.x = -Math.PI / 2; blob.position.y = 0.03; scene.add(blob);
 // ---------- post-processing ----------
 let composer = null, bloom = null;
 if (Q.bloom) {
-  composer = new EffectComposer(renderer);
+  // a multisampled target keeps the edges smooth: without it bloom bypasses the
+  // renderer's antialias and every shop edge and hair line looks stepped
+  const rt = new THREE.WebGLRenderTarget(innerWidth * Q.dpr, innerHeight * Q.dpr, { type: THREE.HalfFloatType, samples: tier === 'high' ? 4 : 2 });
+  composer = new EffectComposer(renderer, rt);
   composer.setPixelRatio(Q.dpr);
   composer.addPass(new RenderPass(scene, camera));
   bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth * Q.bloom, innerHeight * Q.bloom), 0.4, 0.55, 0.82);
@@ -87,7 +129,8 @@ if (Q.bloom) {
 // ---------- input ----------
 const keys = new Set();
 const joy = { x: 0, y: 0, on: false };
-let camYaw = 0, camYawT = 0, dragIdle = 0;
+let camYaw = 0, camYawT = 0, dragIdle = 9, camPitch = 0, camPitchT = 0, moveYaw = 0, hadInput = false, lastInAng = 0;
+const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
 const panels = new Panels(D, { onClose: () => { focusShop = null; } });
 let focusShop = null, nearShop = null;
 
@@ -129,12 +172,13 @@ addEventListener('touchstart', setTouch, { passive: true, once: true });
 // drag on the street to look around; a short tap or click on a sign enters
 const cv = renderer.domElement, ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 let drag = null;
-cv.addEventListener('pointerdown', e => { drag = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw: camYawT, moved: false }; });
+cv.addEventListener('pointerdown', e => { drag = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw: camYawT, pitch: camPitchT, moved: false }; });
 cv.addEventListener('pointermove', e => {
   if (drag && e.pointerId === drag.id) {
-    const dx = e.clientX - drag.x;
-    if (Math.abs(dx) > 6) drag.moved = true;
-    if (drag.moved) { camYawT = THREE.MathUtils.clamp(drag.yaw - dx * 0.006, -1.3, 1.3); dragIdle = 0; }
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.hypot(dx, dy) > 6) drag.moved = true;
+    // free 360° orbit around the player, a little up and down too
+    if (drag.moved) { camYawT = drag.yaw - dx * 0.0065; camPitchT = THREE.MathUtils.clamp(drag.pitch + dy * 0.008, -0.9, 1.2); dragIdle = 0; }
   } else if (e.pointerType === 'mouse') {
     cv.style.cursor = pick(e) ? 'pointer' : '';
   }
@@ -216,7 +260,19 @@ function step(dt) {
   if (panels.isOpen || !guide.hidden) { ix = iz = 0; m = 0; }
   const run = keys.has('shift') ? 1.7 : 1;
   const sp = 3.1 * run * m;
-  const c = Math.cos(camYaw), s = Math.sin(camYaw);
+  // Open-world style: input is always read against the camera you see. The
+  // frame is held only while the same direction is held and the camera is
+  // swinging round on its own, so the path never bends; any new direction,
+  // a drag, or walking away from the camera re-reads it at once.
+  const inAng = Math.atan2(ix, iz);
+  if (m > 0) {
+    const turned = Math.abs(wrapA(inAng - lastInAng)) > 0.35;
+    if (!hadInput || turned || dragIdle < 0.05) moveYaw = camYaw;
+    else if (iz < -0.5 && Math.abs(ix) < 0.25) moveYaw += wrapA(camYaw - moveYaw) * Math.min(1, dt * 6); // forward: stay glued to the view
+    lastInAng = inAng;
+  }
+  hadInput = m > 0;
+  const c = Math.cos(moveYaw), s = Math.sin(moveYaw);
   const wx = ix * c + iz * s, wz = -ix * s + iz * c;
   const tvx = wx * 3.1 * run, tvz = wz * 3.1 * run;
   const acc = Math.min(1, dt * (m > 0 ? 8 : 10));
@@ -238,7 +294,7 @@ function step(dt) {
   tram.push(P, 0.35);
   for (const o of crowd.people) { // don't walk through people
     const dx = P.x - o.x, dz = P.z - o.z, d = Math.hypot(dx, dz);
-    if (d < 0.62 && d > 1e-4) { P.x = o.x + dx / d * 0.62; P.z = o.z + dz / d * 0.62; }
+    if (d < 0.62 && d > 1e-4) { const push = (0.62 - d) / 2; P.x += dx / d * push; P.z += dz / d * push; o.x -= dx / d * push; o.z -= dz / d * push; }
   }
   player.position.set(P.x, 0, P.z); player.rotation.y = P.head;
   player.userData.animate(dt, P.speed);
@@ -268,22 +324,37 @@ function step(dt) {
   world.update(st.night, tmpV.set(P.x, 0, P.z), t);
   tram.update(dt, st.night, P);
   crowd.update(dt, P, tram, camPos);
+  for (const c of cats) { c.obj.userData.update(dt, P, world.colliders); c.pos.set(c.obj.position.x, 0.8, c.obj.position.z); }
   sound.update(dt, Math.abs(tram.z - P.z), st.night);
   renderer.toneMappingExposure = 1.05 + st.night * 0.1;
   if (bloom) { bloom.strength = 0.15 + st.night * 0.5; bloom.threshold = 0.86 - st.night * 0.18; }
 
   // camera: behind and above the player; it eases back after you look around
-  dragIdle += dt; if (!drag && dragIdle > 2.5) camYawT *= Math.pow(0.4, dt);
-  camYaw += (camYawT - camYaw) * Math.min(1, dt * 6);
+  // like third-person games: look around freely; once you walk again and leave
+  // the view alone for a moment, the camera eases back behind the player
+  dragIdle += dt;
+  // the camera only drifts behind you after you've left the mouse alone for a
+  // while, and slowly, so it never fights the stick
+  if (!drag && dragIdle > 1.5 && P.speed > 0.6) {
+    let d = wrapA(P.head + Math.PI - camYawT);
+    if (Math.abs(d) > 3.05) d = 3.05; // walking straight at the camera: pick one way round, never dither
+    camYawT += d * Math.min(1, dt * 1.3 * Math.min(1, P.speed / 3));
+    camPitchT += (0 - camPitchT) * Math.min(1, dt * 1.2);
+  }
+  camYaw += wrapA(camYawT - camYaw) * Math.min(1, dt * 7);
+  camPitch += (camPitchT - camPitch) * Math.min(1, dt * 7);
   const portrait = camera.aspect < 0.8;
-  const dist = portrait ? 8.2 : 7.0, hgt = portrait ? 4.4 : 3.7;
+  const dist = (portrait ? 8.2 : 7.0) * (1 - camPitch * 0.12), hgt = (portrait ? 4.4 : 3.7) + camPitch * 3.2;
   if (focusShop) {
     const nrm = focusShop.side < 0 ? 1 : -1;
     tmpV.set(focusShop.look.x + nrm * (portrait ? 9.5 : 8.2), 3.1, focusShop.look.z + (portrait ? 2.0 : 3.2));
     tmpL.set(focusShop.look.x, 2.5, focusShop.look.z);
   } else {
-    tmpV.set(P.x + Math.sin(camYaw) * dist, hgt, P.z + Math.cos(camYaw) * dist);
-    tmpL.set(P.x - Math.sin(camYaw) * 6, 1.5, P.z - Math.cos(camYaw) * 6);
+    tmpV.set(P.x + Math.sin(camYaw) * dist, Math.max(0.8, hgt), P.z + Math.cos(camYaw) * dist);
+    // don't let the camera sink into the facades when you look sideways
+    const lim = STREET.half - 0.4;
+    if (Math.abs(tmpV.x) > lim) { const f = Math.max(0.3, (Math.sign(tmpV.x) * lim - P.x) / (tmpV.x - P.x)); tmpV.x = THREE.MathUtils.clamp(P.x + (tmpV.x - P.x) * f, -lim, lim); tmpV.z = P.z + (tmpV.z - P.z) * f; }
+    tmpL.set(P.x - Math.sin(camYaw) * 6, 1.5 - camPitch * 0.8, P.z - Math.cos(camYaw) * 6);
   }
   const k = snapCam ? 1 : Math.min(1, dt * (focusShop ? 3 : 5)); snapCam = false;
   camPos.lerp(tmpV, k); camLook.lerp(tmpL, k);
@@ -293,6 +364,7 @@ function step(dt) {
   viewShift += (shift - viewShift) * Math.min(1, dt * 6);
   if (Math.abs(viewShift) > 0.5) camera.setViewOffset(innerWidth, innerHeight, viewShift, 0, innerWidth, innerHeight);
   else if (camera.view && camera.view.enabled) camera.clearViewOffset();
+  camera.updateMatrixWorld(); placeTags();
 }
 
 function render() {
@@ -313,16 +385,21 @@ function loop() {
   if (t < 6 && t > 1.5) { fpsAcc += dt; fpsN++; }
   else if (fpsN && dprStep < 2) {
     const fps = fpsN / fpsAcc; fpsAcc = fpsN = 0;
-    if (fps < 38) { dprStep++; const d = Math.max(0.8, renderer.getPixelRatio() * 0.75); renderer.setPixelRatio(d); if (composer) composer.setPixelRatio(d); resize(); }
+    if (fps < 38) { dprStep++; const d = Math.max(Math.min(1, Q.dpr), renderer.getPixelRatio() * 0.8); renderer.setPixelRatio(d); if (composer) composer.setPixelRatio(d); resize(); }
   }
 }
 
-// warm up shaders, then reveal
+// warm up shaders, then reveal on the next frame so the loading screen has painted
+performance.mark('c0');
+const reveal = () => {
+  performance.measure('compile', 'c0'); performance.mark('r0');
+  render(); performance.measure('firstrender', 'r0'); performance.measure('sincestart');
+  body.classList.add('gl', 'ready'); body.classList.remove('booting');
+  loop();
+};
 renderer.compile(scene, camera);
-render();
-body.classList.add('gl', 'ready'); body.classList.remove('booting');
-window.__istiklal = { scene, camera, P, world, tram, sky, panels, enter, tier };
-loop();
+requestAnimationFrame(reveal);
+window.__istiklal = { scene, camera, P, world, tram, sky, panels, enter, tier, cats, get cam() { return { yaw: wrapA(camYaw), head: P.head }; } };
 
 const h = location.hash.slice(1);
 let seen = false; try { seen = localStorage.getItem('istiklal-guide') === '1'; } catch (e) { }

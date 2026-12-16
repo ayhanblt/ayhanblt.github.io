@@ -3,23 +3,29 @@
 import * as THREE from 'three';
 
 const G = {
-  torso: new THREE.CapsuleGeometry(0.2, 0.34, 4, 10),
-  hips: new THREE.CapsuleGeometry(0.17, 0.08, 4, 10),
-  head: new THREE.SphereGeometry(0.14, 16, 12),
-  hair: new THREE.SphereGeometry(0.152, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.55),
-  neck: new THREE.CylinderGeometry(0.055, 0.06, 0.12, 8),
-  arm: new THREE.CapsuleGeometry(0.052, 0.46, 4, 8),
-  hand: new THREE.SphereGeometry(0.05, 8, 6),
-  leg: new THREE.CapsuleGeometry(0.075, 0.62, 4, 8),
-  shoe: new THREE.BoxGeometry(0.12, 0.08, 0.24),
-  skirt: new THREE.CylinderGeometry(0.17, 0.3, 0.5, 12, 1, true),
-  hat: new THREE.CylinderGeometry(0.13, 0.15, 0.12, 14),
-  brim: new THREE.CylinderGeometry(0.24, 0.24, 0.02, 16),
-  bag: new THREE.BoxGeometry(0.26, 0.32, 0.12),
-  scarf: new THREE.TorusGeometry(0.11, 0.045, 6, 14),
-  eye: new THREE.SphereGeometry(0.016, 6, 4),
+  torso: new THREE.CapsuleGeometry(0.2, 0.2, 6, 14),
+  hips: new THREE.CapsuleGeometry(0.17, 0.04, 6, 12),
+  head: new THREE.SphereGeometry(0.27, 32, 24),
+  hair: new THREE.SphereGeometry(0.296, 40, 20, 0, Math.PI * 2, 0, Math.PI * 0.56),
+  fringe: new THREE.SphereGeometry(0.3, 32, 8, Math.PI * 0.2, Math.PI * 0.6, Math.PI * 0.2, Math.PI * 0.15),
+  bun: new THREE.SphereGeometry(0.12, 18, 14),
+  arm: new THREE.CapsuleGeometry(0.06, 0.26, 4, 10),
+  hand: new THREE.SphereGeometry(0.07, 10, 8),
+  leg: new THREE.CapsuleGeometry(0.08, 0.32, 4, 10),
+  shoe: new THREE.SphereGeometry(0.1, 12, 8),
+  skirt: new THREE.CylinderGeometry(0.18, 0.3, 0.32, 16, 1, true),
+  hat: new THREE.CylinderGeometry(0.2, 0.24, 0.16, 18),
+  brim: new THREE.CylinderGeometry(0.38, 0.38, 0.025, 20),
+  bag: new THREE.BoxGeometry(0.24, 0.26, 0.1),
+  scarf: new THREE.TorusGeometry(0.15, 0.06, 8, 18),
+  eye: new THREE.SphereGeometry(0.042, 12, 10),
+  shine: new THREE.SphereGeometry(0.014, 6, 4),
+  cheek: new THREE.CircleGeometry(0.05, 14),
+  smile: new THREE.TorusGeometry(0.045, 0.011, 6, 12, Math.PI),
 };
 const cache = new Map();
+const SHINE = new THREE.MeshBasicMaterial({ color: 0xffffff });
+const CHEEK = new THREE.MeshBasicMaterial({ color: 0xf2a39a, transparent: true, opacity: 0.18, depthWrite: false });
 function mat(c, rough = 0.8) {
   const k = c + rough;
   if (!cache.has(k)) cache.set(k, new THREE.MeshStandardMaterial({ color: c, roughness: rough }));
@@ -39,44 +45,60 @@ const BOTTOMS = ['#2b3242', '#3a3a3a', '#5a4a3a', '#1f2a44', '#6b6658', '#433528
 export function makePerson(look) {
   const root = new THREE.Group();
   const body = new THREE.Group(); root.add(body);
-  const s = look.h || 1; body.scale.setScalar(s);
-  part(G.hips, look.bottom, 0, 0.98, 0, body).scale.set(1.05, 1, 0.8);
-  const torso = part(G.torso, look.top, 0, 1.3, 0, body); torso.scale.set(1.12, 1, 0.78);
-  part(G.neck, look.skin, 0, 1.6, 0, body);
-  const head = new THREE.Group(); head.position.set(0, 1.74, 0); body.add(head);
-  part(G.head, look.skin, 0, 0, 0, head);
-  const hair = part(G.hair, look.hair, 0, 0.012, -0.012, head); hair.rotation.x = -0.25;
-  if (look.longHair) { const h2 = part(G.torso, look.hair, 0, -0.1, -0.08, head); h2.scale.set(0.72, 0.42, 0.45); }
-  for (const e of [-1, 1]) { const ey = part(G.eye, '#1a1a1a', e * 0.05, 0.02, 0.128, head); ey.castShadow = false; }
-  if (look.hat) { part(G.hat, look.hat, 0, 0.13, 0, head); part(G.brim, look.hat, 0, 0.08, 0, head); }
-  if (look.scarf) { const sc = part(G.scarf, look.scarf, 0, 1.56, 0.01, body); sc.rotation.x = Math.PI / 2; }
-  if (look.skirt) part(G.skirt, look.skirt, 0, 0.82, 0, body).material.side = THREE.DoubleSide;
-  if (look.bag) { const b = part(G.bag, look.bag, 0, 1.3, -0.2, body); b.scale.set(1.1, 1.05, 1); }
+  const s = look.h || 1; body.scale.setScalar(s * 1.08);
+  part(G.hips, look.bottom, 0, 0.6, 0, body).scale.set(1.05, 1, 0.85);
+  const torso = part(G.torso, look.top, 0, 0.86, 0, body); torso.scale.set(1.08, 1, 0.86);
+  const head = new THREE.Group(); head.position.set(0, 1.33, 0); body.add(head);
+  part(G.head, look.skin, 0, 0, 0, head, 0.65).scale.set(1, 0.94, 0.96);
+  const hair = part(G.hair, look.hair, 0, 0.02, -0.02, head); hair.rotation.x = -0.3; hair.scale.set(1.02, 0.96, 1.0);
+  { const f = part(G.fringe, look.hair, 0, 0.0, 0.004, head); f.rotation.x = -0.05; f.scale.set(1, 0.94, 0.97); f.castShadow = false; }
+  if (look.longHair) { const h2 = part(G.torso, look.hair, 0, -0.16, -0.12, head); h2.scale.set(1.15, 0.6, 0.6); }
+  if (look.bun) part(G.bun, look.hair, 0, 0.27, -0.12, head);
+  // big shiny eyes, rosy cheeks and a small smile
+  for (const e of [-1, 1]) {
+    const ey = part(G.eye, '#1d1a22', e * 0.095, 0.005, 0.235, head, 0.3); ey.scale.set(0.85, 1.15, 0.55); ey.castShadow = false;
+    const sh = new THREE.Mesh(G.shine, SHINE); sh.position.set(e * 0.095 + 0.014, 0.03, 0.262); head.add(sh);
+    const ck = new THREE.Mesh(G.cheek, CHEEK); ck.position.set(e * 0.155, -0.065, 0.215); ck.rotation.y = e * 0.62; ck.scale.setScalar(0.8); head.add(ck);
+  }
+  const sm = part(G.smile, '#7a3b2e', 0, -0.075, 0.255, head); sm.rotation.z = Math.PI; sm.castShadow = false;
+  if (look.hat) { part(G.hat, look.hat, 0, 0.24, -0.01, head); part(G.brim, look.hat, 0, 0.17, 0, head); }
+  if (look.scarf) { const sc = part(G.scarf, look.scarf, 0, 1.07, 0.01, body); sc.rotation.x = Math.PI / 2; }
+  if (look.skirt) part(G.skirt, look.skirt, 0, 0.6, 0, body).material.side = THREE.DoubleSide;
+  if (look.bag) { const b = part(G.bag, look.bag, 0, 0.88, -0.22, body); b.rotation.x = 0.1; }
 
   const limb = (x, y, geo, color, len, handColor) => {
     const p = new THREE.Group(); p.position.set(x, y, 0); body.add(p);
     part(geo, color, 0, -len / 2, 0, p);
-    if (handColor) part(G.hand, handColor, 0, -len - 0.02, 0, p);
+    if (handColor) part(G.hand, handColor, 0, -len - 0.03, 0, p, 0.65);
     return p;
   };
-  const armL = limb(-0.27, 1.5, G.arm, look.top, 0.56, look.skin);
-  const armR = limb(0.27, 1.5, G.arm, look.top, 0.56, look.skin);
-  armL.rotation.z = 0.08; armR.rotation.z = -0.08;
-  const legL = limb(-0.1, 0.98, G.leg, look.bottom, 0.82);
-  const legR = limb(0.1, 0.98, G.leg, look.bottom, 0.82);
-  for (const l of [legL, legR]) { const sh = part(G.shoe, look.shoes || '#2a2a2a', 0, -0.86, 0.05, l); sh.castShadow = true; }
+  const armL = limb(-0.25, 1.02, G.arm, look.top, 0.36, look.skin);
+  const armR = limb(0.25, 1.02, G.arm, look.top, 0.36, look.skin);
+  armL.rotation.z = 0.22; armR.rotation.z = -0.22;
+  const legL = limb(-0.1, 0.58, G.leg, look.bottom, 0.46);
+  const legR = limb(0.1, 0.58, G.leg, look.bottom, 0.46);
+  for (const l of [legL, legR]) { const sh = part(G.shoe, look.shoes || '#2a2a2a', 0, -0.52, 0.04, l); sh.scale.set(1, 0.7, 1.35); }
 
-  let phase = Math.random() * 6, idleT = Math.random() * 10;
-  // speed in m/s; the stride follows it, so feet don't slide
+  let phase = Math.random() * 6, idleT = Math.random() * 10, walkS = 0;
+  // speed in m/s; the stride follows it, so feet don't slide. A real gait:
+  // the body is highest when the legs pass each other and lowest when both
+  // feet are down, hips and shoulders twist against each other, the head
+  // stays level and the body leans a little into the walk.
   root.userData.animate = (dt, speed) => {
-    const walk = Math.min(1, speed / 1.2);
-    phase += dt * (2.2 + speed * 2.6);
+    walkS += (Math.min(1, speed / 1.2) - walkS) * Math.min(1, dt * 6); // ease in and out of walking
+    const walk = walkS, run = Math.max(0, Math.min(1, (speed - 3.2) / 2));
+    phase += dt * (1.6 + speed * 2.1);
     idleT += dt;
-    const sw = Math.sin(phase) * 0.62 * walk;
-    legL.rotation.x = sw; legR.rotation.x = -sw;
-    armL.rotation.x = -sw * 0.8; armR.rotation.x = sw * 0.8;
-    body.position.y = Math.abs(Math.cos(phase)) * 0.05 * walk;
-    body.rotation.z = Math.sin(phase) * 0.025 * walk;
+    const amp = (0.42 + run * 0.3) * walk, sn = Math.sin(phase);
+    legL.rotation.x = sn * amp; legR.rotation.x = -sn * amp;
+    armL.rotation.x = -sn * amp * 0.75; armR.rotation.x = sn * amp * 0.75;
+    armL.rotation.z = 0.22 + 0.05 * walk; armR.rotation.z = -0.22 - 0.05 * walk;
+    body.position.y = (Math.cos(phase * 2) * 0.5 + 0.5) * (0.03 + run * 0.03) * walk;
+    body.rotation.x = (0.04 + run * 0.08) * walk;
+    body.rotation.z = Math.cos(phase) * 0.025 * walk;            // weight shifts over the standing foot
+    torso.rotation.y = -sn * 0.12 * walk;                       // shoulders against the hips
+    head.rotation.z = -Math.cos(phase) * 0.02 * walk + Math.sin(idleT * 1.3) * 0.05 * (1 - walk);
+    head.rotation.x = -body.rotation.x * 0.8;                   // eyes stay on the road
     // breathing and a slow look around when standing
     const idle = 1 - walk;
     torso.scale.y = 1 + Math.sin(idleT * 2.1) * 0.012 * idle;
@@ -91,7 +113,7 @@ export function randomLook(r) {
   const skirt = r() < 0.22 ? pick(['#7a2b3a', '#2f4f6f', '#3a3a3a', '#8a6a3a', '#4f6b4f']) : null;
   return {
     skin: pick(SKIN), hair: pick(HAIR), top: pick(TOPS), bottom: skirt ? '#2a2a2e' : pick(BOTTOMS),
-    shoes: pick(['#2a2a2a', '#5a3b22', '#e8e4dc', '#1a1a1a']), skirt, longHair: r() < 0.35,
+    shoes: pick(['#2a2a2a', '#5a3b22', '#e8e4dc', '#1a1a1a']), skirt, longHair: r() < 0.35, bun: r() < 0.12,
     hat: r() < 0.12 ? pick(['#2a2a2a', '#6b5a3a', '#8a2d2d']) : null,
     bag: r() < 0.3 ? pick(['#5a3b22', '#2a2a2a', '#8a6a46', '#3f4f6b']) : null,
     scarf: r() < 0.15 ? pick(['#b3202a', '#d9a441', '#e8e0cf']) : null,
@@ -134,18 +156,28 @@ export class Crowd {
       else { st.cur += (st.speed - st.cur) * Math.min(1, dt * 2); if (this.r() < dt * 0.02) st.pause = 1 + this.r() * 3; }
       st.z += st.dir * st.cur * dt;
       if (st.z < -100) { st.z = 100; } else if (st.z > 100) { st.z = -100; }
-      // make room for the player and the tram
-      let tx = st.laneX;
+      // make room for the player and the tram, smoothly: a sticky side and a
+      // weight that fades in, so nobody flips left and right near the player
       const dz = st.z - player.z, dx = st.x - player.x;
-      if (Math.abs(dz) < 3 && Math.abs(dx) < 1.3) tx = player.x + (dx >= 0 ? 1 : -1) * 1.6;
+      const ahead = st.dir * -dz;                         // > 0 when walking toward the player
+      const w = Math.abs(dx) < 1.8 ? THREE.MathUtils.smoothstep(4, 1.2, Math.abs(dz)) : 0;
+      if (w > 0.01) { if (!st.side) st.side = dx >= 0 ? 1 : -1; } else st.side = 0;
+      let tx = st.laneX;
+      if (st.side) tx = THREE.MathUtils.lerp(st.laneX, player.x + st.side * 1.5, w);
+      if (w > 0.6 && ahead > 0 && Math.abs(dx) < 0.9) st.cur *= Math.pow(0.2, dt); // slow down instead of bumping
       if (tram && Math.abs(st.z - tram.z) < 7 && Math.abs(st.x) < 2.2) tx = Math.sign(st.x || 1) * 2.4;
-      for (const c of this.colliders) if (c.type === 'c' && Math.abs(c.z - st.z) < 1.4 && Math.abs(c.x - st.x) < c.r + 0.4) tx = st.x + (st.x > c.x ? 0.6 : -0.6);
+      for (const c of this.colliders) if (c.type === 'c' && Math.abs(c.z - st.z) < 1.4 && Math.abs(c.x - st.x) < c.r + 0.4) tx = st.laneX + (st.laneX > c.x ? 0.6 : -0.6);
       tx = THREE.MathUtils.clamp(tx, -8.9, 8.9);
-      const vx = (tx - st.x) * Math.min(1, dt * 1.5);
-      st.x += vx;
+      st.vx = (st.vx || 0) + ((tx - st.x) * 1.5 - (st.vx || 0)) * Math.min(1, dt * 4);
+      st.vx = THREE.MathUtils.clamp(st.vx, -1.2, 1.2);
+      st.x += st.vx * dt;
       p.position.set(st.x, 0, st.z);
-      const want = Math.atan2(vx / Math.max(dt, 1e-3), st.dir * st.cur + 1e-4);
-      p.rotation.y += (want - p.rotation.y) * Math.min(1, dt * 6);
+      const fwd = st.dir * st.cur;
+      if (Math.abs(fwd) + Math.abs(st.vx) > 0.08) {
+        const want = Math.atan2(st.vx, fwd);
+        let d = want - p.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d));
+        p.rotation.y += d * Math.min(1, dt * 5);
+      }
       if (!far) p.userData.animate(dt, st.cur);
     }
   }

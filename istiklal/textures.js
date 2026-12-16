@@ -88,7 +88,9 @@ export function signTexture(text, opts = {}) {
 
 // Round blade-sign emblem drawn with a simple icon.
 export function emblem(kind, bg, fg) {
-  const N = 256, c = canvas(N, N), g = c.getContext('2d');
+  // drawn at 2x so the round sign stays crisp up close
+  const c = canvas(512, 512), g = c.getContext('2d'); g.scale(2, 2);
+  const N = 256;
   g.fillStyle = bg; g.beginPath(); g.arc(N / 2, N / 2, N / 2 - 4, 0, 7); g.fill();
   g.strokeStyle = '#d9a441'; g.lineWidth = 10; g.beginPath(); g.arc(N / 2, N / 2, N / 2 - 14, 0, 7); g.stroke();
   g.strokeStyle = fg; g.fillStyle = fg; g.lineWidth = 12; g.lineCap = 'round'; g.lineJoin = 'round';

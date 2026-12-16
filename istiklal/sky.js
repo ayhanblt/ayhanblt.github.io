@@ -64,7 +64,10 @@ export class Sky {
     this.sun.castShadow = quality.shadows;
     if (quality.shadows) {
       const s = this.sun.shadow; s.mapSize.set(2048, 2048);
-      Object.assign(s.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 160 });
+      Object.assign(s.camera, { left: -42, right: 42, top: 42, bottom: -42, near: 1, far: 180 });
+      // softer shade: the street in building shadow stays close to the sunlit
+      // stretch far away, which the shadow map no longer reaches
+      s.intensity = 0.7;
       s.bias = -0.0005; s.normalBias = 0.04;
     }
     scene.add(this.sun, this.sun.target);
@@ -99,7 +102,7 @@ export class Sky {
     this.sun.target.position.copy(focus);
     this.hemi.color.copy(mix('#cfe3ff', '#38467a', n));
     this.hemi.groundColor.copy(mix('#8a7457', '#1a1720', n));
-    this.hemi.intensity = THREE.MathUtils.lerp(1.6, 0.42, n);
+    this.hemi.intensity = THREE.MathUtils.lerp(1.9, 0.42, n);
     this.moon.intensity = 0.35 * n;
     this.scene.fog.color.copy(midc).lerp(bot, 0.3);
     this.dome.position.copy(focus);
